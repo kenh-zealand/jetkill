@@ -104,16 +104,13 @@ export const ARENAS = [
   world({
     id: 'vietnam',
     name: 'VIETNAM 1967',
-    sub: 'Jungle og kalkstenstårne. SA-2-raketter, ZPU, 37 mm og skulderraketter.',
+    sub: 'Jungle og rismarker. SA-2-raketter, ZPU, 37 mm og skulderraketter.',
     era: 'vietnam',
     bot: 'mig21',
     base: [900, 200],
-    solid: [
-      { r: [470, 0, 80, 210], k: 'karst' },      // kalkstenstårne
-      { r: [1280, 0, 50, 120], k: 'karst' },
-    ],
+    solid: [],                                   // (de høje kalkstenstårne er fjernet; kun bjergene i baggrunden er tilbage)
     units: [
-      ['sa2', 720], ['zpu', 1360], ['zpu', 110], ['aaa37', 1030], ['aaa37', 330], ['sa7', 1390], ['sa7', 200],
+      ['sa2', 560], ['zpu', 1360], ['zpu', 110], ['aaa37', 1030], ['aaa37', 330], ['sa7', 1390], ['sa7', 200],
     ],
     fog: [[650, 0, 130, 300]],                   // røg fra napalm
     heat: [[715, 30, 1.4]],

@@ -3,6 +3,7 @@
 // Simuleringen kører med fast tik (60/s). Grafikken interpolerer mellem de to seneste
 // tik, så bevægelsen er glat på skærme med andre opdateringsfrekvenser.
 
+import { drawParticlesSharp } from './render/fx.js';
 import { DT, IN, WORLD_W, preparePlane } from './sim/flight.js';
 import { shortest } from './sim/fixedmath.js';
 import { makeWorld, stepWorld, cloneWorld, planeOf, MODE, PHASE, baseOf } from './sim/state.js';
@@ -10,7 +11,7 @@ import { PLANES, planeById, loadoutsOf, periodOf } from './data/planes.js';
 import { ARENAS } from './data/arenas.js';
 import { UNIT_TYPES } from './data/ground.js';
 import { Scene, Camera, SCREEN_W, SCREEN_H } from './render/scene.js';
-import { drawTutorial } from './render/hud.js';
+import { drawTutorial, bombArcK } from './render/hud.js';
 import { Tutorial, TUTORIAL_PLANE, TUTORIAL_HELI, TUTORIAL_HELI_TARGET, HELI_STEPS } from './tutorial.js';
 import { drawHud, drawHelp, drawTitle, drawSelect, drawArenaSelect, drawMatchOverlay, drawBaseHud, drawNet, drawMissionSelect, drawMissionHud, MODES, PLAYER_COLORS, navSelect } from './render/hud.js';
 import { MISSIONS } from './sim/mission.js';
@@ -22,6 +23,7 @@ import { Music } from './audio/music.js';
 import { OptionsMenu, options } from './options.js';
 import { botInput, nearestFoe } from './sim/bot.js';
 import { MISSILES } from './data/missiles.js';
+import { selectedMissile, countOf, bombAim } from './sim/missiles.js';
 import { Link, netInfo } from './net/link.js';
 import { NetSession } from './net/rollback.js';
 import { drawText, beginText, flushText } from './render/font.js';
@@ -724,7 +726,8 @@ function tick() {
         break;
       case 'wave':
         if (e.n > 0) {
-          banner(e.s ? 'BOMBEFLY PÅ VEJ MOD BASEN!' : e.n > 1 ? `${e.n} FJENDTLIGE FLY PÅ VEJ!` : 'FJENDTLIGT FLY PÅ VEJ!', C.orange);
+          const msg = e.s ? 'BOMBEFLY PÅ VEJ MOD BASEN!' : e.n > 1 ? `${e.n} FJENDTLIGE FLY PÅ VEJ!` : 'FJENDTLIGT FLY PÅ VEJ!';
+          banner(e.re ? `${msg} VÅBEN FYLDT OP` : msg, C.orange);
           sfx.play('alarm', 0.4, 1.2);
         }
         break;
@@ -904,12 +907,47 @@ function viewOf(i) {
 }
 
 // ---------- tegning ----------
+/**
+ * Med bomber valgt: bombens nedslag { dx (afstand fra flyet), y } (så kameraet kan vise begge), ellers undefined.
+ * Spiller også bombesigtets lydsignaler for spillerne på denne computer: et bip ved 3, 2 og 1 sekund før
+ * udløsning og en tydelig tone, når "SLIP!" tænder.
+ */
+const bombCue = [];
+function bombFocus(i, local) {
+  const s = world.players[i].s;
+  const st = bombCue[i] || (bombCue[i] = { sec: 99, on: false });
+  if (!s.alive || s.dying) return undefined;
+  const pl = planeOf(world.players[i]);
+  const def = selectedMissile(pl, s);
+  if (!def || def.kind !== 'bomb' || countOf(s, s.msel) <= 0) {
+    st.sec = 99;
+    st.on = false;
+    return undefined;
+  }
+  const aim = bombAim(world, i, pl, def);
+  if (!aim) return undefined;
+  if (local && sfx.ctx) {
+    const sec = aim.best >= 0 && !aim.onTarget ? Math.ceil(aim.tgo) : 99;
+    if (sec < st.sec && sec >= 1 && sec <= 3) sfx.play('count', 0.45, 1.3);
+    st.sec = sec;
+    if (aim.onTarget && !st.on) sfx.play('go', 0.5, 1.4);
+    st.on = aim.onTarget;
+  }
+  // kameraet viser nedslaget, når buen er fremme (tæt på jorden)
+  // (glidende, i takt med at buen toner ind, så kameraet ikke hopper)
+  const k = bombArcK(s.y - aim.p.y);
+  if (k <= 0) return undefined;
+  let dx = aim.p.x - s.x;
+  dx -= Math.round(dx / WORLD_W) * WORLD_W;
+  return { dx: dx * k, y: s.y - (s.y - aim.p.y) * k };
+}
+
 function drawFlight(dtFrame) {
   const views = world.players.map((_, i) => viewOf(i));
   cams.forEach((cam, ci) => {
     const i = camPlayers[ci];
     const s = world.players[i].s;
-    if (s.alive) cam.follow(views[i].x, views[i].y, views[i].a, views[i].v, dtFrame, false);
+    if (s.alive) cam.follow(views[i].x, views[i].y, views[i].a, views[i].v, dtFrame, false, bombFocus(i, true));
   });
   const vs = duel || net.on;
   scene.updateParticles(dtFrame);
@@ -932,9 +970,11 @@ function drawFlight(dtFrame) {
     ctx.rect(0, 0, cam.w, cam.h);
     ctx.clip();
 
-    scene.drawParticles(ctx, cam, 'back');
-    // skud, granater og fly tegnes skarpt i fuld opløsning på baggrundslaget (resten af pixellaget lægges ovenpå)
+    // skud, granater, partikler og fly tegnes skarpt i fuld opløsning på baggrundslaget (resten af pixellaget lægges ovenpå)
     scene.hi = options.sharp ? { ctx: out, k: canvas.width / SCREEN_W, oy, w: cam.w, h: cam.h } : null;
+    const hiFx = scene.hi;
+    if (hiFx) drawParticlesSharp(hiFx, cam, scene.particles, 'back');
+    else scene.drawParticles(ctx, cam, 'back');
     scene.drawBullets(ctx, cam, world.bullets);
     scene.drawDecoys(ctx, cam, world.decoys);
     scene.drawMissiles(ctx, cam, world.missiles, MISSILES);
@@ -945,7 +985,8 @@ function drawFlight(dtFrame) {
       scene.drawPlane(ctx, cam, world.players[k].planeId, views[k], vs ? PLAYER_COLORS[k] : k > 0 ? BOT_COLOR : null);
     }
     scene.hi = null;
-    scene.drawParticles(ctx, cam, 'front');
+    if (hiFx) drawParticlesSharp(hiFx, cam, scene.particles, 'front');
+    else scene.drawParticles(ctx, cam, 'front');
     scene.drawFog(ctx, cam, ar, time); // damp lægger sig over flyene
 
     const p = world.players[i];

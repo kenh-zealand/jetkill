@@ -339,7 +339,23 @@ export function stepMission(world, planes) {
       for (const k of ['s', 'f', 'h']) for (let j = 0; j < (w[k] || 0); j++) if (spawnEnemy(world, k)) n++;
       ms.wave++;
       ms.clearT = 0;
-      ev.push({ t: 'wave', n, s: w.s || 0 });
+      // ny bølge: spilleren får fyldt kanon, missiler/bomber og modtræk op (ikke liv og brændstof)
+      const me = world.players[0].s;
+      let re = 0;
+      if (n > 0 && ms.wave > 1 && me.alive && !me.dying) {
+        const pl = planes[0];
+        const list = pl.missiles || [];
+        me.ammo = pl.gun ? pl.gun.ammo : 0;
+        me.m0 = list[0] ? list[0].count : 0;
+        me.m1 = list[1] ? list[1].count : 0;
+        me.m2 = list[2] ? list[2].count : 0;
+        me.flares = pl.flares || 0;
+        me.chaff = pl.chaff || 0;
+        me.heat = 0;
+        me.jam = 0;
+        re = 1;
+      }
+      ev.push({ t: 'wave', n, s: w.s || 0, re });
     }
   }
 

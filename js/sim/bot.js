@@ -5,7 +5,7 @@
 
 import { IN, WORLD_W, GRAV } from './flight.js';
 import { cosT, sinT, atan2T, shortest, clamp } from './fixedmath.js';
-import { countOf, teamOf, selectedMissile } from './missiles.js';
+import { countOf, teamOf, selectedMissile, bombAim } from './missiles.js';
 import { MISSILES, missileIndex, isGroundWeapon } from '../data/missiles.js';
 import { arenaOf, solidHit } from './arena.js';
 import { unitCrash } from './ground.js';
@@ -172,14 +172,14 @@ function botCore(world, idx, planes, aggressive) {
           b &= ~(IN.UP | IN.DOWN | IN.THR_UP);
           b |= steer(s, aim, 0.004);
           if (s.thr > 0.3) b |= IN.THR_DOWN; // dykbremser: farten holdes nede
-          if (s.msel === bk && s.y < 430 && Math.abs(dx - lead) < 30) b |= IN.MSL;
+          if (s.msel === bk && s.y < 430 && bombOn(world, idx, pl, bk)) b |= IN.MSL;
           if (s.y < 300 || Math.abs(dx) > 400) s.dive = 0;
           return b;
         }
       }
       const level = Math.abs(s.vy) < 150 && s.vx * want > 0; // kastebanen regner med lodret fart, men ikke i et loop
       // bombebøsse: hold knappen gennem et vindue om målet, så en række bomber falder hen over det
-      if (s.msel === bk && level && Math.abs(dx - lead) < 45) b |= IN.MSL;
+      if (s.msel === bk && level && Math.abs(dx - lead) < 160 && bombOn(world, idx, pl, bk)) b |= IN.MSL;
       return b;
     }
   }
@@ -242,6 +242,13 @@ function botCore(world, idx, planes, aggressive) {
   // kanoner
   if (off < 0.02 && d < 380) b |= IN.FIRE;
   return b;
+}
+
+/** Rammer en bombe, der slippes nu, et fjendtligt jordmål? (samme målsøgning som spillerens bombesigte) */
+function bombOn(world, idx, pl, bk) {
+  const def = MISSILES[missileIndex(pl.missiles[bk].type)];
+  const aim = bombAim(world, idx, pl, def);
+  return !!(aim && aim.onTarget);
 }
 
 /** Helikopter: patruljér lavt, eller gå mod modstanderen og lad tårnkanonen sigte. */

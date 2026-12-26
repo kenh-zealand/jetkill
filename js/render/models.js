@@ -129,10 +129,10 @@ export const MODELS = {
     // boblecockpit, dyb krop med køler-indtag under bugen, høj finne med lille rygfinne
     body: { len: 9.83, prof: [
       [0, 0, -0.12, 0.06, 'r'], [0.45, 0.3, -0.38, 0.32, 'r'], [0.55, 0.36, -0.44, 0.36], [1.6, 0.52, -0.6, 0.42],
-      [2.8, 0.6, -0.72, 0.44], [3.8, 0.62, -0.74, 0.44], [5.0, 0.58, -0.72, 0.42], [6.4, 0.5, -0.42, 0.3],
-      [7.8, 0.44, -0.06, 0.18], [9.0, 0.42, 0.2, 0.08], [9.83, 0.4, 0.3, 0.04]] },
+      [2.8, 0.6, -0.74, 0.44], [3.8, 0.62, -0.86, 0.44], [4.8, 0.6, -0.95, 0.42], [5.9, 0.54, -0.92, 0.36],
+      [6.5, 0.5, -0.55, 0.28], [7.8, 0.44, -0.1, 0.18], [9.0, 0.42, 0.2, 0.08], [9.83, 0.4, 0.3, 0.04]] },
+    // kølerindtaget under bugen er bygget ind i profilen (bugen holder dybden bag vingen og går så stejlt op)
     wings: [{ x: 2.8, z: -0.85, dih: 5, pts: T(5.65, 2.6, 1.25, 0.25) }],
-    pods: [[4.9, 2.7, 0.36, 0, -0.9, 0.3]],
     ht: { x: 8.6, z: 0.1, pts: T(2.0, 1.1, 0.6, 0.3) },
     vt: [{ x: 8.0, z: 0.44, pts: [[0, 0, 1.8], [0.35, 0.15, 1.65], [1.5, 0.6, 0.9]] }],
     canopy: [[3.55, 1.9, 0.5, 0, 'c', 'b']],
@@ -507,3 +507,5 @@ export const MODELS = {
     col: ['z', 'g'], mark: 'ru',
   },
 };
+// F-15E Strike Eagle: samme skrog som F-15C, men mørk grå og med konforme brændstoftanke langs kroppen
+MODELS.f15e = { ...MODELS.f15, body: { ...MODELS.f15.body, r: 0.74 }, canopy: [[2.9, 3.4, 0.6, 0, 'c', 'b']], col: ['G', 'G'] };

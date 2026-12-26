@@ -6,7 +6,7 @@
 //   bt tid i salven, aim kanonens retning (til tegningen), rt nedtælling til genopbygning (flyvetest)
 // world.shells: flakgranater [{ x, y, vx, vy, fuse, owner, k }]
 
-import { DT, WORLD_W, killPlane } from './flight.js';
+import { DT, WORLD_W, CEILING, killPlane } from './flight.js';
 import { sinT, cosT, atan2T, rngNext, clamp } from './fixedmath.js';
 import { UNIT_TYPES, unitIndex } from '../data/ground.js';
 import { MISSILES, missileIndex } from '../data/missiles.js';
@@ -97,6 +97,18 @@ function intercept(ox, oy, t, speed) {
   return [atan2T(dy + t.vy * tgo, dx + t.vx * tgo), tgo];
 }
 
+/**
+ * Luftværnets virkning i højden y (1 = fuld). Fuld virkning i den nederste tredjedel af himlen,
+ * derefter falder den hurtigt: ca. 0,36 halvvejs op mod loftet og 0,15 helt oppe.
+ * Kun + - * /, så begge computere regner præcis det samme.
+ */
+export function aaAltFactor(y) {
+  const low = CEILING / 3;
+  if (y <= low) return 1;
+  const t = clamp((y - low) / (CEILING - low), 0, 1);
+  return 1 - 0.85 * t * (2 - t);
+}
+
 /** Ét tik for jordforsvaret. ar: banen, planes: flyenes data. hot: der må skydes. */
 export function stepGround(world, ar, planes, hot) {
   const ev = world.events;
@@ -183,7 +195,9 @@ export function stepGround(world, ar, planes, hot) {
       // sigtefejl + spredning pr. skud
       while (u.cd <= 0) {
         u.cd += 1 / T.rate;
-        const err = (rand(world) - 0.5) * 2 * T.aimErr + (rand(world) - 0.5) * 2 * T.spread;
+        // højt oppe sigter kanonerne dårligere og projektilerne har mistet kraft
+        const f = aaAltFactor(t.y);
+        const err = ((rand(world) - 0.5) * 2 * T.aimErr + (rand(world) - 0.5) * 2 * T.spread) * (1 + 2 * (1 - f));
         const aa = a + err;
         world.bullets.push({
           x: ox + cosT(aa) * 6,
@@ -193,7 +207,7 @@ export function stepGround(world, ar, planes, hot) {
           life: T.range / T.speed,
           owner: -1,
           tm: u.side,
-          dmg: T.dmg,
+          dmg: T.dmg * f,
           g: 1,
         });
         ev.push({ t: 'gfire', k: u.k, x: ox, y: oy });
@@ -203,9 +217,11 @@ export function stepGround(world, ar, planes, hot) {
       u.aim = a;
       if (T.radar) t.rwr = Math.max(t.rwr, 2);
       if (u.cd <= 0) {
-        u.cd = T.reload * (0.85 + 0.3 * rand(world));
-        const aa = a + (rand(world) - 0.5) * 0.02;
-        const fuse = tgo * (1 + (rand(world) - 0.5) * 2 * T.err);
+        // højt oppe: længere mellem skuddene, mere spredning og upræcist tidsrør
+        const f = aaAltFactor(t.y);
+        u.cd = T.reload * (0.85 + 0.3 * rand(world)) * (1 + 0.4 * (1 - f));
+        const aa = a + (rand(world) - 0.5) * 0.02 * (1 + 2 * (1 - f));
+        const fuse = tgo * (1 + (rand(world) - 0.5) * 2 * T.err * (1 + 1.2 * (1 - f)));
         world.shells.push({ x: ox + cosT(aa) * 8, y: oy + sinT(aa) * 8, vx: T.speed * cosT(aa), vy: T.speed * sinT(aa), fuse, owner: -1, tm: u.side, k: u.k });
         ev.push({ t: 'gfire', k: u.k, x: ox, y: oy });
       }
@@ -216,7 +232,7 @@ export function stepGround(world, ar, planes, hot) {
       const q = def.kind === 'ir' ? irSignature(tpl, t, ux, uy, def) : radarSignature(tpl, t, ux, uy, d);
       const ok = def.kind === 'ir' ? q >= def.minSig : q >= def.minSig * 0.5;
       u.aim = atan2T(dy, dx);
-      if (ok) u.lock += DT;
+      if (ok) u.lock += DT * (0.3 + 0.7 * aaAltFactor(t.y)); // højt oppe tager låsningen længere tid
       else u.lock = Math.max(0, u.lock - 2 * DT);
       if (T.radar && u.lock > 0) t.rwr = Math.max(t.rwr, 2);
       // ét missil ad gangen fra hver station
@@ -278,7 +294,7 @@ export function stepShells(world, ar, planes) {
       const d = Math.sqrt(dx * dx + dy * dy);
       const hr = planes[j].hitR;
       if (d > T.burstR + hr) continue;
-      const dmg = T.dmg * (1 - 0.6 * clamp((d - hr) / T.burstR, 0, 1));
+      const dmg = T.dmg * (1 - 0.6 * clamp((d - hr) / T.burstR, 0, 1)) * aaAltFactor(s.y);
       s.hp -= dmg;
       ev.push({ t: 'hit', p: j, by: -1, x: s.x, y: s.y, flak: 1 });
       if (s.hp <= 0) {

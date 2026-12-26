@@ -14,7 +14,7 @@ import { navSelect } from '../js/render/hud.js';
 import { ARENAS, arenaIndex } from '../js/data/arenas.js';
 import { MISSILES, missileIndex } from '../js/data/missiles.js';
 import { UNIT_TYPES } from '../js/data/ground.js';
-import { bulletHitsUnit } from '../js/sim/ground.js';
+import { bulletHitsUnit, aaAltFactor } from '../js/sim/ground.js';
 import { botInput } from '../js/sim/bot.js';
 import { planeOf } from '../js/sim/state.js';
 import { Tutorial, TUTORIAL_PLANE } from '../js/tutorial.js';
@@ -416,14 +416,14 @@ console.log('\nAlle fly og baner');
   for (const pl of PLANES) {
     loadoutsOf(pl).forEach((L, i) => {
       for (const m of L.missiles) if (missileIndex(m.type) < 0 || m.count < 1 || m.count > ({ rocket: 48, bomb: 12 }[(MISSILES[missileIndex(m.type)] || {}).kind] || 8)) bad.push(`${pl.id}:${m.type}`);
-      if (L.missiles.length > (pl.id === 'fa18' ? 3 : 2)) bad.push(`${pl.id}: mere end 2 missiltyper`);
+      if (L.missiles.length > (['fa18', 'a10', 'f15e'].includes(pl.id) ? 3 : 2)) bad.push(`${pl.id}: mere end 2 missiltyper`);
       const v = withLoadout(pl, i);
       if (v !== withLoadout(pl, i)) bad.push(`${pl.id}: våbenvalg caches ikke`);
     });
   }
   check(bad.length === 0, `alle våbenvalg bruger kendte missiler (${MISSILES.length} typer) ${bad.join(' ')}`);
   const eras = new Set(PLANES.map((p) => p.era));
-  check(PLANES.length === 52 && PLANES.filter((p) => p.heli).length === 5 && eras.size >= 7, `52 fly (heraf 5 helikoptre) fordelt på ${eras.size} æraer`);
+  check(PLANES.length === 53 && PLANES.filter((p) => p.heli).length === 5 && eras.size >= 7, `53 fly (heraf 5 helikoptre) fordelt på ${eras.size} æraer`);
   {
     // skytter: en B-17 rammer en jager bag sig og over sig, når der skydes; en Spitfire bagved rammes ikke uden skytter
     const hitsFrom = (id, dx, dy) => {
@@ -563,7 +563,7 @@ console.log('\nAlle fly og baner');
   check(w.players[0].s.m0 === 0 && w.players[1].s.m0 === 2, 'våbenvalg: "kun kanon" har ingen missiler, standard har 2× AIM-9M');
   // historisk bevæbning: højst 2 våbentyper pr. fly, og bombefly har bomber (ikke raketter)
   const kinds = (id) => PLANES.find((p) => p.id === id).missiles.map((m) => MISSILES[missileIndex(m.type)].kind);
-  check(PLANES.every((p) => p.missiles.length <= (p.id === 'fa18' ? 3 : 2)) && ['he111', 'b17', 'ju87', 'a6', 'f111', 'f117', 'a10', 'tornado', 'su25', 'il2'].every((id) => kinds(id).includes('bomb')) && ['he111', 'b17', 'ju87', 'a6', 'f111', 'f117'].every((id) => kinds(id).includes('bomb') && !kinds(id).includes('rocket')), 'højst 2 våbentyper pr. fly; bombeflyene har bomber og ingen raketter');
+  check(PLANES.every((p) => p.missiles.length <= (['fa18', 'a10', 'f15e'].includes(p.id) ? 3 : 2)) && ['he111', 'b17', 'ju87', 'a6', 'f111', 'f117', 'a10', 'tornado', 'su25', 'il2'].every((id) => kinds(id).includes('bomb')) && ['he111', 'b17', 'ju87', 'a6', 'f111', 'f117'].every((id) => kinds(id).includes('bomb') && !kinds(id).includes('rocket')), 'højst 2 våbentyper pr. fly (F/A-18, A-10 og F-15E: 3); bombeflyene har bomber og ingen raketter');
 }
 
 function soloIn(arenaId, setup) {
@@ -621,15 +621,18 @@ function soloIn(arenaId, setup) {
     for (let t = 0; t < seconds * 60 && s.alive && !s.dying; t++) {
       for (const e of stepWorld(w, [0, 0])) if ((e.t === 'hit' || e.t === 'mhit') && e.p === 0) hits++;
       Object.assign(s, { y, vy: 0, a: 0, vx: Math.abs(s.vx), hp: 999 }); // hold kurs og højde
-      if (x < 1440 ? s.x > 900 : s.x > 2800) s.x = x;
+      // eget land: hold afstand til fronten (x 1440), så fjendens skulderraketter lige bag den ikke når op
+      if (x < 1440 ? s.x > 740 : s.x > 2800) s.x = x;
     }
     return hits;
   };
   const res = {};
   for (const id of ['ww1', 'ww2', 'korea', 'vietnam', 'modern']) {
     // lavt (maskingeværer og let flak) og højt (tung flak og SAM). Normandiet: over spærreballonernes wirer
+    // (luftværnet er svagere over den nederste tredjedel af himlen, så højt oppe flyves der længere)
     const lo = id === 'ww2' ? 700 : 260;
-    res[id] = [fly(id, 450, lo, 8) + fly(id, 450, 650, 8), fly(id, 1460, lo, 8) + fly(id, 1460, 650, 8)];
+    const sec = id === 'ww2' ? 20 : 8;
+    res[id] = [fly(id, 450, lo, sec) + fly(id, 450, 650, sec), fly(id, 1460, lo, sec) + fly(id, 1460, 650, sec)];
   }
   const own = Object.values(res).every((r) => r[0] === 0);
   const enemy = Object.values(res).every((r) => r[1] > 0);
@@ -828,6 +831,11 @@ console.log('\nTutorial');
   check(tut.step === tut.total - 1, `alle ${tut.total - 1} trin kan klares med de taster, forklaringen nævner (${times.join(' ')})`);
 }
 
+{
+  // luftværn: fuld virkning i den nederste tredjedel, aftagende derover
+  const f = [200, 500, 800, 1100, 1500].map(aaAltFactor);
+  check(f[0] === 1 && f[1] === 1 && f[2] < 0.7 && f[3] < f[2] && f[4] <= 0.2, `luftværn aftager med højden (${f.map((v) => v.toFixed(2)).join(' ')})`);
+}
 if (failed) {
   console.log(`\n${failed} test(s) fejlede`);
   process.exit(1);

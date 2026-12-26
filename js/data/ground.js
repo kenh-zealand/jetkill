@@ -26,7 +26,7 @@ export const UNIT_TYPES = [
   { id: 'aaa37', name: '37 MM LUFTVÆRN', wpn: 'gun', range: 720, maxAlt: 560, rate: 1.7, speed: 440, dmg: 5.5, spread: 0.008, aimErr: 0.012, hp: 35, r: 9, h: 7 },
   { id: 'aaa85', name: '85 MM RADARSTYRET', wpn: 'flak', radar: true, range: 1500, minAlt: 220, reload: 2.2, speed: 520, burstR: 42, dmg: 22.5, err: 0.07, hp: 55, r: 11, h: 9 },
   { id: 'zpu', name: 'ZPU-4 14,5 MM', wpn: 'gun', range: 520, maxAlt: 400, rate: 7, speed: 380, dmg: 2, spread: 0.018, aimErr: 0.024, burst: [0.9, 1.6], hp: 25, r: 9, h: 6 },
-  { id: 'sa2', name: 'SA-2 SAM-STATION', wpn: 'sam', missile: 'sa2', radar: true, range: 1900, minAlt: 180, reload: 9, lockTime: 2.2, hp: 50, r: 14, h: 10 },
+  { id: 'sa2', name: 'SA-2 SAM-STATION', wpn: 'sam', missile: 'sa2', radar: true, range: 1300, minAlt: 180, reload: 9, lockTime: 2.2, hp: 50, r: 14, h: 10 },
   { id: 'sa7', name: 'SA-7 STRELA', wpn: 'sam', missile: 'strela', range: 650, reload: 8, lockTime: 1.5, hp: 12, r: 6, h: 6 },
   // moderne
   { id: 'shilka', armor: true, name: 'ZSU-23-4 SHILKA', wpn: 'gun', radar: true, range: 650, maxAlt: 480, rate: 8, speed: 470, dmg: 2, spread: 0.008, aimErr: 0.007, burst: [0.8, 1.8], hp: 45, r: 11, h: 8 },

@@ -261,7 +261,7 @@ function groundSeeker(world, i, s, def) {
     const u = world.ground[k];
     if (!u.alive || u.side === team) continue;
     const T = UNIT_TYPES[u.k];
-    if (T.noHit || (def.kind === 'arm' && !T.radar)) continue;
+    if (T.noHit || u.tgt === 2 || (def.kind === 'arm' && !T.radar) || (def.kind === 'atgm' && T.alt)) continue;
     const [cx, cy] = unitCenter(u);
     const [dx, dy] = delta(s.x, s.y, cx, cy);
     const d = Math.sqrt(dx * dx + dy * dy);
@@ -769,6 +769,7 @@ function stepBomb(world, m, def) {
  * Returnerer { x, y, path (punkter hver 6. tik), unit (enheden, bomben rammer, eller -1), t (faldtid) }.
  */
 export function predictBomb(world, i, pl) {
+  const ARW = ARENAS[world.arena | 0] || AR;
   const s = world.players[i].s;
   const tm = teamOf(world, i);
   let x = s.x;
@@ -782,21 +783,139 @@ export function predictBomb(world, i, pl) {
     y += vy * DT;
     if (k % 6 === 0) path.push([x, y]);
     let unit = -1;
+    const tt = k * DT;
     for (let j = 0; j < world.ground.length && unit < 0; j++) {
       const u = world.ground[j];
       if (!u.alive || u.side === tm) continue;
       const T = UNIT_TYPES[u.k];
       if (T.noHit) continue;
       const [cx, cy] = unitCenter(u);
-      const [dx, dy] = delta(x, y, cx, cy);
+      // køretøjer kører videre, mens bomben falder
+      const [dx, dy] = delta(x, y, cx + (u.vx || 0) * tt, cy);
       if (dx * dx + dy * dy <= (T.r + 2) * (T.r + 2)) unit = j;
     }
-    if (unit >= 0 || y < 3 || (AR.solid.length && solidHit(AR, x, y, 2))) {
+    if (unit >= 0 || y < 3 || (ARW.solid.length && solidHit(ARW, x, y, 2))) {
       path.push([x, Math.max(3, y)]);
       return { x, y: Math.max(3, y), path, unit, t: k * DT };
     }
   }
   return null;
+}
+
+/**
+ * Bombemålsøgning (bruges af bombesigtet, computerfly og test): hvor lander bomben, rammer den noget,
+ * og hvilket mål forude er det næste, flyet kan bombe?
+ * - onTarget: en bombe, der slippes nu, skader et fjendtligt jordmål. Regnet som i blastAt: afstanden fra
+ *   nedslaget til målets midte (dér hvor et køretøj er, når bomben lander), minus målets radius, skal være under
+ *   70 % af sprængradius. Lander bomben på et tag eller en bakke over målet, tæller det ikke.
+ * - best / tgo: det mål forude, nedslagspunktet når først (missionsmål foretrækkes), og om hvor mange sekunder.
+ *   Mål bag en forhindring, som bomben ikke kan nå ned til fra denne højde, springes over.
+ * Returnerer null, hvis bomben ikke lander inden for 25 s.
+ */
+export function bombAim(world, i, pl, def) {
+  const ARW = ARENAS[world.arena | 0] || AR;
+  const s = world.players[i].s;
+  const p = predictBomb(world, i, pl);
+  if (!p) return null;
+  const tm = teamOf(world, i);
+  const reach = def.blast * 0.7;
+  const at = (u) => {
+    const [cx, cy] = unitCenter(u);
+    return [cx + (u.vx || 0) * p.t, cy];
+  };
+  const hurts = (u) => {
+    const T = UNIT_TYPES[u.k];
+    const [cx, cy] = at(u);
+    const [dx, dy] = delta(p.x, p.y, cx, cy);
+    return Math.sqrt(dx * dx + dy * dy) - T.r < reach;
+  };
+  let onTarget = -1;
+  if (p.unit >= 0) onTarget = p.unit;
+  const dir = s.vx >= 0 ? 1 : -1;
+  let best = -1;
+  let bestScore = 1e9;
+  let tgo = 0;
+  world.ground.forEach((u, j) => {
+    const T = UNIT_TYPES[u.k];
+    if (!u.alive || u.side === tm || T.noHit || T.alt || u.tgt === 2) return;
+    if (onTarget < 0 && hurts(u)) onTarget = j;
+    // hvornår skal bomben slippes? Faldtiden ned til målets egen højde (uden at tænke på forhindringer
+    // undervejs), så nedtællingen passer, selv om nedslaget lige nu ligger på en bakke eller et tag foran
+    const [ux, uy] = unitCenter(u);
+    const h = s.y - pl.hitR * 0.6 - uy;
+    if (h <= 0) return;
+    const tf = (s.vy + Math.sqrt(s.vy * s.vy + 2 * GRAV * h)) / GRAV;
+    const flatX = s.x + s.vx * tf;
+    const cx = ux + (u.vx || 0) * tf;
+    const gap = delta(flatX, 0, cx, 0)[0] * dir;
+    const close = Math.abs(s.vx) - (u.vx || 0) * dir;
+    if (close < 5) return;
+    const t = gap / close;
+    if (t < -0.15 || t > 8) return;
+    // forhindring imellem: rammer en bombe sluppet lige over målet en bygning eller bakke i stedet?
+    if (ARW.solid.length && solidHit(ARW, cx, Math.max(4, uy + T.r + 4), 1)) return;
+    const score = Math.max(0, t) * (u.tgt ? 0.5 : 1);
+    if (score < bestScore) {
+      bestScore = score;
+      best = j;
+      tgo = Math.max(0, t);
+    }
+  });
+  // nedtællingen er nået ned, men bomben rammer noget andet (bakke, bygning) først
+  const blocked = onTarget < 0 && best >= 0 && tgo < 0.25;
+  return { p, onTarget: onTarget >= 0, hit: onTarget, best, tgo, blocked };
+}
+
+/**
+ * Raketsigte: hvor rammer en raket, der affyres nu? Samme fysik som stepMissiles for en ustyret raket
+ * (lige ud fra næsen, motor, luftmodstand, fartab opad), uden den lille tilfældige spredning.
+ * Returnerer { x, y, unit (enheden der rammes, eller -1), hit (sprænger ved jord/mål/forhindring før den
+ * brænder ud) }.
+ */
+export function predictRocket(world, i, pl, def) {
+  const ARW = ARENAS[world.arena | 0] || AR;
+  const s = world.players[i].s;
+  const tm = teamOf(world, i);
+  const nose = pl.hitR + 2;
+  let x = s.x + cosT(s.a) * nose;
+  let y = s.y + sinT(s.a) * nose;
+  const ca = cosT(s.a);
+  const sa = sinT(s.a);
+  let v = s.v + 40;
+  for (let k = 1; k < def.life * 60; k++) {
+    const t = k * DT;
+    if (t < def.burn) v += def.accel * DT;
+    v -= def.drag * v * v * DT;
+    v -= GRAV * 0.5 * sa * DT;
+    if (v > def.vmax) v = def.vmax;
+    x += v * ca * DT;
+    y += v * sa * DT;
+    for (let j = 0; j < world.ground.length; j++) {
+      const u = world.ground[j];
+      if (!u.alive || u.side === tm) continue;
+      const T = UNIT_TYPES[u.k];
+      if (T.noHit) continue;
+      const [cx, cy] = unitCenter(u);
+      const [dx, dy] = delta(x, y, cx + (u.vx || 0) * t, cy);
+      const r = def.prox + T.r;
+      if (dx * dx + dy * dy <= r * r) return { x, y, unit: j, hit: true };
+    }
+    if (y < 3 || (ARW.solid.length && solidHit(ARW, x, y, 2))) {
+      // rammer jorden: tæller som træf, hvis et mål er inden for sprængradius
+      let unit = -1;
+      for (let j = 0; j < world.ground.length && unit < 0; j++) {
+        const u = world.ground[j];
+        const T = UNIT_TYPES[u.k];
+        if (!u.alive || u.side === tm || T.noHit || T.alt) continue;
+        const [cx, cy] = unitCenter(u);
+        const [dx, dy] = delta(x, Math.max(3, y), cx + (u.vx || 0) * t, cy);
+        if (Math.sqrt(dx * dx + dy * dy) - T.r < def.blast * 0.7) unit = j;
+      }
+      return { x, y: Math.max(3, y), unit, hit: true };
+    }
+    if (t > def.burn && v < def.vmin) break;
+  }
+  return { x, y, unit: -1, hit: false };
 }
 
 /** RWR og missiladvarsel: hvem ser hvem på radar, og hvilke missiler jagter hvem. */

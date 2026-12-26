@@ -6,6 +6,8 @@ import { WORLD_W } from '../sim/flight.js';
 import { SKY_THEME } from './backdrop.js';
 import { UNIT_TYPES } from '../data/ground.js';
 import { initUnits } from '../sim/ground.js';
+import { drawUnitSharp } from './units.js';
+import { drawRectSolidSharp, drawMountainSharp } from './solids.js';
 
 const TAU = Math.PI * 2;
 const OUT = '#1a1c2c';
@@ -381,172 +383,13 @@ export function drawSolids(ctx, cam, ar, time) {
       const x = cam.sx(rx + rw / 2) - rw / 2;
       if (x > cam.w + 20 || x + rw < -20) continue;
       const y = cam.sy(ry + rh);
-      drawRectSolid(ctx, o.k, x, y, rw, rh, time, rx);
+      drawRectSolidSharp(ctx, o.k, x, y, rw, rh, time, rx);
     } else {
       const [cx, cy, cr] = o.c;
       const x = cam.sx(cx);
       if (x - cr > cam.w + 20 || x + cr < -20) continue;
-      drawMountain(ctx, x, cam.sy(cy), cr, gy, o.k);
+      drawMountainSharp(ctx, x, cam.sy(cy), cr, gy, o.k);
     }
-  }
-}
-
-function drawMountain(ctx, x, y, r, gy) {
-  ctx.save();
-  ctx.beginPath();
-  ctx.rect(x - r - 2, y - r - 2, r * 2 + 4, gy - (y - r) + 2);
-  ctx.clip();
-  const g = ctx.createLinearGradient(x - r, 0, x + r, 0);
-  g.addColorStop(0, '#9aa8b6');
-  g.addColorStop(0.5, '#7d8c9c');
-  g.addColorStop(1, '#5d6b7a');
-  ctx.fillStyle = g;
-  ctx.beginPath();
-  ctx.arc(x, y, r, 0, TAU);
-  ctx.fill();
-  // sne på toppen
-  ctx.fillStyle = '#f2f6fa';
-  ctx.beginPath();
-  ctx.arc(x, y, r, Math.PI * 1.2, Math.PI * 1.8);
-  ctx.lineTo(x + r * 0.55, y - r * 0.72);
-  for (let k = 0; k <= 8; k++) {
-    const a = Math.PI * 1.8 - (k / 8) * Math.PI * 0.6;
-    const rr = r * (0.86 + (k % 2) * 0.05);
-    ctx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr);
-  }
-  ctx.fill();
-  // klipper og graner
-  ctx.fillStyle = 'rgba(40,60,70,0.35)';
-  for (let k = 0; k < 9; k++) {
-    const a = Math.PI * (1.08 + k * 0.1);
-    const rr = r * 0.97;
-    ctx.fillRect(x + Math.cos(a) * rr - 1, y + Math.sin(a) * rr, 2, 5);
-  }
-  ctx.restore();
-}
-
-function drawRectSolid(ctx, k, x, y, w, h, time, seed) {
-  if (k === 'ruin') {
-    ctx.fillStyle = '#8b8478';
-    ctx.beginPath();
-    ctx.moveTo(x, y + h);
-    ctx.lineTo(x, y + 18);
-    ctx.lineTo(x + w * 0.3, y);
-    ctx.lineTo(x + w * 0.45, y + 12);
-    ctx.lineTo(x + w * 0.7, y + 6);
-    ctx.lineTo(x + w, y + 30);
-    ctx.lineTo(x + w, y + h);
-    ctx.fill();
-    ctx.fillStyle = '#5c564d';
-    for (let yy = y + 30; yy < y + h - 10; yy += 26) {
-      ctx.beginPath();
-      ctx.moveTo(x + w / 2 - 4, yy + 10);
-      ctx.lineTo(x + w / 2 - 4, yy + 4);
-      ctx.arc(x + w / 2, yy + 4, 4, Math.PI, TAU);
-      ctx.lineTo(x + w / 2 + 4, yy + 10);
-      ctx.fill();
-    }
-    ctx.strokeStyle = 'rgba(60,55,48,0.6)';
-    ctx.lineWidth = 0.5;
-    for (let yy = y + 20; yy < y + h; yy += 7) {
-      ctx.beginPath();
-      ctx.moveTo(x, yy);
-      ctx.lineTo(x + w, yy);
-      ctx.stroke();
-    }
-  } else if (k === 'church') {
-    ctx.fillStyle = '#cfc6b2';
-    ctx.fillRect(x, y + 40, w, h - 40);
-    ctx.fillStyle = '#5a5f6e';
-    ctx.beginPath();
-    ctx.moveTo(x - 1, y + 41);
-    ctx.lineTo(x + w / 2, y);
-    ctx.lineTo(x + w + 1, y + 41);
-    ctx.fill();
-    ctx.fillStyle = '#3a3a48';
-    ctx.fillRect(x + w / 2 - 3, y + 55, 6, 12);
-    ctx.fillStyle = '#e8d8a0';
-    ctx.beginPath();
-    ctx.arc(x + w / 2, y + 82, 4, 0, TAU);
-    ctx.fill();
-  } else if (k === 'chimney') {
-    ctx.fillStyle = '#8c4a38';
-    ctx.fillRect(x, y, w, h);
-    ctx.fillStyle = '#6e3a2c';
-    for (let yy = y + 8; yy < y + h; yy += 30) ctx.fillRect(x, yy, w, 3);
-    ctx.fillStyle = '#3a2a24';
-    ctx.fillRect(x - 1, y, w + 2, 4);
-    // røg fra skorstenen
-    for (let i = 0; i < 5; i++) {
-      const p = (time * 0.35 + i / 5) % 1;
-      ctx.fillStyle = `rgba(70,70,78,${0.45 * (1 - p)})`;
-      ctx.beginPath();
-      ctx.arc(x + w / 2 + p * 30, y - p * 40, 4 + p * 10, 0, TAU);
-      ctx.fill();
-    }
-  } else if (k === 'karst') {
-    const g = ctx.createLinearGradient(x, 0, x + w, 0);
-    g.addColorStop(0, '#a9b0a6');
-    g.addColorStop(1, '#6f776d');
-    ctx.fillStyle = g;
-    ctx.beginPath();
-    ctx.moveTo(x, y + h);
-    ctx.lineTo(x + 2, y + 30);
-    ctx.quadraticCurveTo(x + w * 0.2, y - 4, x + w * 0.55, y + 4);
-    ctx.quadraticCurveTo(x + w, y + 8, x + w - 2, y + 40);
-    ctx.lineTo(x + w, y + h);
-    ctx.fill();
-    ctx.fillStyle = '#2f6b46';
-    for (let k2 = 0; k2 < 10; k2++) {
-      const yy = y + 6 + ((k2 * 37 + seed) % (h - 20));
-      const xx = x + ((k2 * 23 + seed) % w);
-      ctx.beginPath();
-      ctx.arc(xx, yy, 5 + (k2 % 3), 0, TAU);
-      ctx.fill();
-    }
-  } else if (k === 'building') {
-    ctx.fillStyle = '#c8b48e';
-    ctx.fillRect(x, y, w, h);
-    ctx.fillStyle = '#5b5f73';
-    for (let yy = y + 8; yy < y + h - 8; yy += 14) for (let xx = x + 6; xx < x + w - 8; xx += 14) ctx.fillRect(xx, yy, 7, 7);
-    ctx.fillStyle = '#9c8a68';
-    ctx.fillRect(x - 2, y, w + 4, 4);
-  } else if (k === 'tower') {
-    const g = ctx.createLinearGradient(x, 0, x + w, 0);
-    g.addColorStop(0, '#7fa6c2');
-    g.addColorStop(1, '#3f5f7a');
-    ctx.fillStyle = g;
-    ctx.fillRect(x, y, w, h);
-    ctx.fillStyle = 'rgba(255,255,255,0.25)';
-    for (let yy = y + 4; yy < y + h; yy += 6) ctx.fillRect(x, yy, w, 1);
-    ctx.fillStyle = '#3a3a48';
-    ctx.fillRect(x + w / 2 - 1, y - 12, 2, 12);
-    if (Math.floor(time * 2) % 2) {
-      ctx.fillStyle = '#e43b44';
-      ctx.fillRect(x + w / 2 - 1.5, y - 14, 3, 3);
-    }
-  } else if (k === 'mast') {
-    ctx.strokeStyle = '#b13e53';
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    for (let yy = y; yy < y + h; yy += 10) {
-      ctx.moveTo(x, yy);
-      ctx.lineTo(x + w, yy + 10);
-      ctx.moveTo(x + w, yy);
-      ctx.lineTo(x, yy + 10);
-    }
-    ctx.stroke();
-    ctx.fillStyle = '#e8e8e8';
-    for (let yy = y; yy < y + h; yy += 40) ctx.fillRect(x, yy, w, 20);
-    ctx.strokeStyle = '#b13e53';
-    ctx.strokeRect(x, y, w, h);
-    if (Math.floor(time * 2) % 2) {
-      ctx.fillStyle = '#e43b44';
-      ctx.fillRect(x + w / 2 - 2, y - 3, 4, 4);
-    }
-  } else {
-    ctx.fillStyle = '#7d7468';
-    ctx.fillRect(x, y, w, h);
   }
 }
 
@@ -661,6 +504,7 @@ function drawBalloon(ctx, cam, u, T, x, gy, time) {
 function drawGroundUnit(ctx, u, T, x, gy, time) {
   if (T.id === 'pad') return drawPad(ctx, x, gy);
   if (T.id === 'pilot') return drawPilot(ctx, x, gy, time);
+  if (drawUnitSharp(ctx, u, T, x, gy, time)) return;
   if (!u.alive && (T.id === 'depot' || T.id === 'ammo' || T.id === 'hq')) return drawRubble(ctx, x, gy, T, time);
   if (!u.alive) {
     // vrag: sværtet og rygende

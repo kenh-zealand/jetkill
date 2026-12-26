@@ -11,7 +11,7 @@ import { planeSprites } from './sprites.js';
 import { PLANES, loadoutsOf, PERIODS, periodOf, randomPool } from '../data/planes.js';
 import { ARENAS } from '../data/arenas.js';
 import { MISSILES, missileIndex, isGroundWeapon } from '../data/missiles.js';
-import { selectedMissile, countOf, predictBomb, teamOf } from '../sim/missiles.js';
+import { selectedMissile, countOf, bombAim, predictRocket, teamOf } from '../sim/missiles.js';
 import { MISSIONS, objectiveOf, FAIL_REASONS, LIVES } from '../sim/mission.js';
 import { UNIT_TYPES } from '../data/ground.js';
 import { unitCenter } from '../sim/ground.js';
@@ -231,7 +231,7 @@ function drawWeaponPanel(ctx, W, H, pl, s, blink) {
   // søgerens tilstand
   const def = selectedMissile(pl, s);
   if (def && def.kind === 'bomb') {
-    drawText(ctx, 'TRYK = SLIP BOMBE (GULT KRYDS)', x + 6, y + 14, C.grey);
+    drawText(ctx, 'TRYK VED "SLIP!"', x + 6, y + 14, C.grey);
   } else if (def && def.kind === 'rocket') {
     drawText(ctx, 'HOLD = RAKETSALVE FREMAD', x + 6, y + 14, C.grey);
   } else if (def && (def.kind === 'arm' || def.kind === 'atgm') && s.mslBtn) {
@@ -315,91 +315,131 @@ function drawThreats(ctx, cam, pl, s, blink) {
   ctx.fill();
 }
 
+/** Bombesigtets bue vises under denne højde over nedslaget (nederste tredjedel af banen) og toner ind 120 px over. */
+export const ARC_ON = 500;
+export function bombArcK(h) {
+  return Math.max(0, Math.min(1, (ARC_ON + 120 - h) / 120));
+}
+
 /**
- * Bombesigte (CCIP + udløsningsur): bombens beregnede bane som prikker, nedslagspunktet med sprængradius,
- * og når et fjendtligt mål ligger forude: hvor længe til bomben rammer det. Grønt + "SLIP!" = ram nu.
+ * Bombesigte i tre trin:
+ *  1. Langt fra: pil mod næste mål (missionsmål først) med afstand, og "SLIP OM x S" øverst, når målet nærmer sig.
+ *  2. Signal: nedtællingen bliver orange det sidste sekund; "SLIP!" blinker grønt, når en bombe sluppet nu rammer.
+ *  3. Tæt på jorden (under ARC_ON): bombens bane som en stiplet rød bue fra flyet ned til nedslaget (følger fart og højde), med
+ *     sprængradius på jorden. Grøn, når den rammer et mål.
+ * Målsøgningen (sim/missiles.js bombAim) regner med køretøjer i bevægelse og forhindringer.
  */
 function drawBombSight(ctx, cam, pl, s, o, def) {
-  const p = predictBomb(o.world, o.idx, pl);
-  if (!p) return;
-  // banen: tydeligst nær nedslaget
-  p.path.forEach(([x, y], k) => {
-    if (k === 0 || k % 2) return;
-    ctx.fillStyle = `rgba(255,205,117,${(0.3 + 0.6 * (k / p.path.length)).toFixed(2)})`;
-    ctx.fillRect(Math.round(cam.sx(x)), Math.round(cam.sy(y)), 2, 1);
-  });
-  // nedslaget kan ligge uden for skærmen (fra stor højde falder bomben langt frem): markøren holdes ved kanten
-  const rawX = Math.round(cam.sx(p.x));
-  const ix = Math.max(10, Math.min(cam.w - 10, rawX));
-  const side = rawX !== ix;
-  const bottom = cam.h - 60; // over våbenpanelerne og pilen mod målet
-  const below = side || Math.round(cam.sy(p.y)) > bottom;
-  const iy = below ? bottom : Math.round(cam.sy(p.y));
-  // nærmeste fjendtlige mål foran flyet (på jorden), som bomben kan nås hen til
-  const dir = s.vx >= 0 ? 1 : -1;
-  let best = -1;
-  let bestD = 1400;
-  const myTeam = teamOf(o.world, o.idx);
-  o.world.ground.forEach((u, j) => {
-    const T = UNIT_TYPES[u.k];
-    if (!u.alive || u.side === myTeam || T.noHit || T.alt || u.tgt === 2) return;
-    let dx = u.x - p.x;
-    dx -= Math.round(dx / WORLD_W) * WORLD_W;
-    const ahead = dx * dir;
-    // missionsmål foretrækkes (de tæller dobbelt så tæt)
-    const score = ahead * (u.tgt ? 0.5 : 1);
-    if (ahead > -def.blast && score < bestD) {
-      bestD = score;
-      best = j;
-    }
-  });
-  const onTarget = p.unit >= 0 || (best >= 0 && Math.abs(wrapDx(o.world.ground[best].x - p.x)) < def.blast * 0.8);
-  const col = onTarget ? C.green : C.yellow;
+  const aim = bombAim(o.world, o.idx, pl, def);
+  if (!aim) return;
+  const p = aim.p;
+  const onTarget = aim.onTarget;
   const blink = Math.floor(o.time * 6) % 2 === 0;
-  if (ix > -20 && ix < cam.w + 20 && iy > -20 && iy < cam.h + 20 && below) {
-    // nedslaget er under skærmkanten: en pil nedad i nedslagets vandrette position
-    ctx.fillStyle = col;
-    if (side) {
-      // pil mod siden: nedslaget ligger længere fremme end skærmen
-      const d = rawX > ix ? 1 : -1;
-      for (let k = 0; k < 4; k++) ctx.fillRect(ix + d * k, iy - 3 + k, 1, 7 - 2 * k);
-      ctx.fillRect(d > 0 ? ix - 6 : ix + 1, iy, 5, 1);
-    } else {
-      for (let k = 0; k < 4; k++) ctx.fillRect(ix - 3 + k, iy + k, 7 - 2 * k, 1);
-      ctx.fillRect(ix, iy - 6, 1, 5);
-    }
-    if (onTarget && blink) drawText(ctx, 'SLIP!', ix, iy - 16, C.green, 'center');
-  } else if (ix > -20 && ix < cam.w + 20 && iy > -20 && iy < cam.h + 20) {
-    // sprængradius som klammer på jorden, og et kryds i nedslaget
+  const arc = onTarget ? C.green : aim.blocked ? C.orange : C.red;
+
+  // --- 3. banen: stiplet bue fra flyet til nedslaget, kun tæt på jorden (toner ind fra ARC_ON + 120 til ARC_ON) ---
+  const arcK = bombArcK(s.y - p.y);
+  if (arcK > 0) {
+  ctx.save();
+  ctx.globalAlpha = arcK;
+  ctx.strokeStyle = arc;
+  ctx.lineWidth = 1;
+  ctx.setLineDash([3, 3]);
+  ctx.lineDashOffset = -((o.time * 12) % 6); // stregerne "falder" mod nedslaget
+  ctx.beginPath();
+  p.path.forEach(([x, y], k) => {
+    const px = cam.sx(x) + 0.5;
+    const py = cam.sy(y) + 0.5;
+    if (k === 0) ctx.moveTo(px, py);
+    else ctx.lineTo(px, py);
+  });
+  ctx.stroke();
+  ctx.restore();
+  }
+
+  // nedslaget: kryds og sprængradius, eller en pil ved kanten, hvis det er uden for skærmen
+  const rawX = Math.round(cam.sx(p.x));
+  const rawY = Math.round(cam.sy(p.y));
+  const bottom = cam.h - 46;
+  const inside = rawX >= 8 && rawX <= cam.w - 8 && rawY <= bottom;
+  if (arcK > 0) {
+  const ix = Math.max(10, Math.min(cam.w - 10, rawX));
+  const iy = Math.min(bottom, rawY);
+  ctx.fillStyle = arc;
+  if (inside) {
     const r = Math.max(4, Math.round(def.blast));
-    ctx.fillStyle = col;
     ctx.fillRect(ix - r, iy + 2, 1, -5);
     ctx.fillRect(ix - r, iy + 2, 3, 1);
     ctx.fillRect(ix + r, iy + 2, 1, -5);
     ctx.fillRect(ix + r - 2, iy + 2, 3, 1);
-    ctx.fillRect(ix - 3, iy - 3, 7, 1);
-    ctx.fillRect(ix, iy - 7, 1, 7);
-    if (onTarget) {
-      if (blink) drawText(ctx, 'SLIP!', ix, iy - 16, C.green, 'center');
+    ctx.fillRect(ix - 4, iy, 9, 1);
+    ctx.fillRect(ix, iy - 4, 1, 9);
+  } else if (rawX > cam.w - 8 || rawX < 8) {
+    const d = rawX > ix ? 1 : -1;
+    for (let k = 0; k < 4; k++) ctx.fillRect(ix + d * k, iy - 3 + k, 1, 7 - 2 * k);
+  } else {
+    for (let k = 0; k < 4; k++) ctx.fillRect(ix - 3 + k, iy + k, 7 - 2 * k, 1);
+  }
+  }
+
+  // --- 1. næste mål: det bombAim har valgt, ellers nærmeste missionsmål, ellers nærmeste fjendtlige jordmål ---
+  const world = o.world;
+  const myTeam = teamOf(world, o.idx);
+  let tj = aim.best;
+  if (tj < 0) {
+    let bd = 1e9;
+    world.ground.forEach((u, j) => {
+      const T = UNIT_TYPES[u.k];
+      if (!u.alive || u.side === myTeam || T.noHit || T.alt || u.tgt === 2) return;
+      const d = Math.abs(wrapDx(u.x - s.x)) * (u.tgt ? 0.5 : 1);
+      if (d < bd) {
+        bd = d;
+        tj = j;
+      }
+    });
+  }
+  if (tj >= 0) {
+    const u = world.ground[tj];
+    const dist = Math.round(Math.abs(wrapDx(u.x - s.x)));
+    const tx = Math.round(cam.sx(u.x));
+    const ty = Math.round(cam.sy(unitCenter(u)[1]));
+    const col = onTarget ? C.green : C.yellow;
+    if (tx >= 6 && tx <= cam.w - 6 && ty >= 20 && ty <= bottom) {
+      // målet er på skærmen: klammer om det
+      const r = UNIT_TYPES[u.k].r + 4;
+      ctx.fillStyle = col;
+      for (const [sx, sy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+        ctx.fillRect(tx + sx * r - (sx > 0 ? 3 : 0), ty + sy * r, 4, 1);
+        ctx.fillRect(tx + sx * r, ty + sy * r - (sy > 0 ? 3 : 0), 1, 4);
+      }
+      drawTextShadow(ctx, `${dist}`, tx, ty - r - 9, col, 'center');
+    } else if (tx >= 6 && tx <= cam.w - 6 && ty > bottom) {
+      // målet er under skærmen (bag panelerne): pil nedad med afstanden
+      ctx.fillStyle = C.ink;
+      for (let k = 0; k < 6; k++) ctx.fillRect(tx - 6 + k, bottom - 7 + k, 13 - 2 * k, 1);
+      ctx.fillStyle = col;
+      for (let k = 0; k < 5; k++) ctx.fillRect(tx - 4 + k, bottom - 6 + k, 9 - 2 * k, 1);
+      drawTextShadow(ctx, `${dist}`, tx, bottom - 16, col, 'center');
+    } else {
+      drawEnemyArrow(ctx, cam, s, { x: u.x, y: unitCenter(u)[1] }, col, null, blink);
     }
   }
-  if (!onTarget && best >= 0) {
-    // udløsningsur: hvor mange sekunder til nedslagspunktet når målet
-    const u = o.world.ground[best];
-    const dx = wrapDx(u.x - p.x) * dir;
-    const t = dx / Math.max(20, Math.abs(s.vx));
-    if (t > 0 && t < 6) {
-      const tx = Math.round(cam.sx(u.x));
-      const ty = Math.min(bottom + 12, Math.round(cam.sy(unitCenter(u)[1])));
-      ctx.fillStyle = 'rgba(255,205,117,0.6)';
-      ctx.fillRect(tx - 5, ty - 12, 3, 1);
-      ctx.fillRect(tx + 3, ty - 12, 3, 1);
-      ctx.fillRect(tx - 5, ty - 12, 1, 3);
-      ctx.fillRect(tx + 5, ty - 12, 1, 3);
-      // streg fra nedslaget hen mod målet, der bliver kortere
-      for (let k = 0; k < 12; k++) ctx.fillRect(Math.round(ix + (tx - ix) * (k / 12)), iy + 4, 1, 1);
-      drawText(ctx, `BOMBE: MÅL OM ${t.toFixed(1).replace('.', ',')} S`, Math.max(60, Math.min(cam.w - 60, ix)), iy + 8, C.yellow, 'center');
-    }
+
+  // --- 2. nedtælling og signal, øverst midt på skærmen ---
+  const cx = cam.w / 2;
+  if (onTarget) {
+    if (blink) drawTextShadow(ctx, 'SLIP!', cx, 44, C.green, 'center', 2);
+  } else if (aim.blocked) {
+    if (blink) drawTextShadow(ctx, 'FORHINDRING I VEJEN', cx, 44, C.orange, 'center');
+  } else if (aim.best >= 0 && aim.tgo < 6) {
+    const t = aim.tgo;
+    drawTextShadow(ctx, `SLIP OM ${t.toFixed(1).replace('.', ',')} S`, cx, 44, t < 1 ? C.orange : C.yellow, 'center', t < 1 ? 2 : 1);
+    // bjælke der løber ud
+    const w = Math.round(60 * Math.min(1, t / 6));
+    ctx.fillStyle = 'rgba(26,28,44,0.6)';
+    ctx.fillRect(cx - 31, 56, 62, 3);
+    ctx.fillStyle = t < 1 ? C.orange : C.yellow;
+    ctx.fillRect(cx - 30, 57, w, 1);
   }
 }
 
@@ -413,17 +453,19 @@ function drawSights(ctx, cam, pl, s, o) {
   const sa = Math.sin(s.a * Math.PI * 2);
   const sel = selectedMissile(pl, s);
   if (sel && sel.kind === 'bomb' && countOf(s, s.msel) > 0 && o.world && s.alive && !s.dying) drawBombSight(ctx, cam, pl, s, o, sel);
-  if (sel && sel.kind === 'rocket' && countOf(s, s.msel) > 0 && s.alive && !s.dying && sa < -0.05) {
-    // raketsigte: hvor raketterne rammer jorden i et dyk (de flyver lige ud fra næsen)
-    const tg = s.y / -sa;
-    if (tg < 900) {
-      const ix = Math.round(cam.sx(s.x + ca * tg));
-      const iy = Math.round(cam.sy(3));
-      ctx.fillStyle = C.orange;
+  if (sel && sel.kind === 'rocket' && countOf(s, s.msel) > 0 && s.alive && !s.dying && sa < -0.05 && o.world) {
+    // raketsigte i et dyk: hvor raketterne sprænger (jord, mål eller forhindring). Grønt = rammer et mål
+    const r = predictRocket(o.world, o.idx, pl, sel);
+    if (r.hit) {
+      const ix = Math.round(cam.sx(r.x));
+      const iy = Math.round(cam.sy(r.y));
+      const on = r.unit >= 0;
+      ctx.fillStyle = on ? C.green : C.orange;
       ctx.fillRect(ix - 3, iy - 3, 7, 1);
       ctx.fillRect(ix - 3, iy + 3, 7, 1);
       ctx.fillRect(ix - 3, iy - 3, 1, 7);
       ctx.fillRect(ix + 3, iy - 3, 1, 7);
+      if (on && Math.floor(o.time * 6) % 2 === 0) drawText(ctx, 'SKYD!', ix, iy - 13, C.green, 'center');
     }
   }
   const d = 90;

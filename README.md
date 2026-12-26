@@ -50,7 +50,7 @@ I flyvetest virker begge sæt taster, og H viser hjælp. M slår lyden til og fr
 
 **F10 = indstillinger** (sætter spillet på pause, undtagen over netværk). Her kan man indstille lydeffekter og musik (0–100 %),
 slå skærmrystelser og skarp grafik (fly og sporlys i fuld opløsning) til og fra, skifte til fuldskærm og se **versionsloggen**.
-Indstillingerne gemmes i browseren. Versionen står nederst i vinduet (nu 1.15.1, se `js/options.js`).
+Indstillingerne gemmes i browseren. Versionen står nederst i vinduet (nu 1.17.0, se `js/options.js`).
 
 **Styrt:** når flyet styrter i jorden, lyder det ægte Wilhelm-skrig (kan slås fra i F10). Se CREDITS.md.
 
@@ -92,7 +92,9 @@ I missionerne erstatter flyets eget jordvåben våben nr. 2. Fly, der ikke havde
 | Fly | Standard | I missioner (jordmål) |
 |---|---|---|
 | Camel | – | Cooper 20 lb bomber |
-| Dr.I, SPAD, D.VII, Yak-3, Me 163, MiG-15, F-15C, Su-27 | – (kun kanoner/missiler) | – |
+| Dr.I, SPAD, D.VII, Yak-3, Me 163, MiG-15, Su-27 | – (kun kanoner/missiler) | – |
+| F-15C Eagle | 4× AIM-9M og 4× AIM-120 (ren luftkamp) | – |
+| F-15E Strike Eagle | 2× AIM-9M, 2× AIM-120 og 8× GBU-12-laserbomber | beholder sine GBU-12 |
 | I-16 | RS-82-raketter | – |
 | Spitfire, F-86 | – | 500 lb bomber |
 | Bf 109, Fw 190, Bf 110 | Wfr.Gr. 21-raketter (mod bombefly) | SC 250-bomber |
@@ -114,7 +116,7 @@ I missionerne erstatter flyets eget jordvåben våben nr. 2. Fly, der ikke havde
 | MiG-23 | R-60 og R-23 | – |
 | MiG-25 | R-40T og R-40R (ingen kanon) | – |
 | F-14 | AIM-9M og AIM-54 Phoenix | Mk 82 |
-| A-10 | AIM-9M og Mk 82-bomber | – |
+| A-10 | AIM-9M, Mk 82-bomber og AGM-65 Maverick (styret mod panser) | – |
 | Sea Harrier | AIM-9L og SNEB-raketter | – |
 | Tornado GR.1 | AIM-9L og Mk 82-bomber | Iron Hand: ALARM |
 | Su-25 | R-60 og 250 kg bomber | – |
@@ -133,7 +135,7 @@ I missionerne erstatter flyets eget jordvåben våben nr. 2. Fly, der ikke havde
 **Grafik:** flyene er små 3D-modeller (`js/render/models.js`, mål i meter), som tegnes som pixelgrafik i dobbelt
 opløsning. Derfor kan de ses fra alle vinkler: vingerne kommer frem i halvrul, når flyet krænger i hårde sving,
 og når det drejer ind i skærmen i et pedalsving. Helikopterne har stadig håndtegnede sprites.
-Teksten tegnes i skærmens fulde opløsning med en fed skrift og mørk kant; store titler beholder pixelskriften.
+Teksten tegnes i skærmens fulde opløsning med en fed skrift og mørk kant; store titler beholder pixelskriften. Jordmål (`js/render/units.js`), forhindringer (`js/render/solids.js`) og røg, ild og flak (`js/render/fx.js`) tegnes skarpt med kontur og skygge; ødelagte enheder bliver til udbrændte vrag.
 
 **Tilfældig kamp** (fly mod fly, også over netværk): tryk **Q** i flyvalget (spiller 2 på delt skærm: **punktum**).
 Stil markøren i den periode, du vil kæmpe i. Du får et nyt tilfældigt fly fra perioden i hver runde, aldrig det samme
@@ -145,6 +147,7 @@ HE gør 15 % mere skade på fly og bløde mål. AP gør 15 % mindre på fly, men
 
 Raketterne er ustyrede og rammer både fly og jordmål. Wfr.Gr. 21 og R4M blev lavet til at skyde bombefly ned.
 Alle fly med missiler og kanon kan vælge **KUN KANON**: flyet er lettere og vender lidt bedre.
+**F-15** findes i to udgaver: **F-15C Eagle** til luftkamp og **F-15E Strike Eagle**, en tosædet jagerbomber med GBU-12-laserbomber (tungere: drejer og accelererer lidt dårligere, men tåler mere og har flere modtræk).
 **F-4 Phantom II, A-6 Intruder og F-117 Nighthawk har ingen kanon**: de kæmper kun med missiler (og bomber i missionerne).
 
 | Æra | Fly |
@@ -153,7 +156,7 @@ Alle fly med missiler og kanon kan vælge **KUN KANON**: flyet er lettere og ven
 | 1930'erne og 2. verdenskrig | I-16, Spitfire IX, Bf 109G, Fw 190A, P-51D, A6M Zero, Yak-3, Bf 110, Ju 87 Stuka, He 111, B-17G, Me 163 Komet |
 | Tidlige jetfly og Korea | Me 262, Meteor, F-86 Sabre, MiG-15 |
 | 1960'erne | Saab 35 Draken, MiG-21, Mirage III, F-4 Phantom II, A-6 Intruder, F-111 |
-| 4. og 4,5. generation | F-14 Tomcat, A-10, F-16, MiG-29, F-15C, Su-27, Rafale, F-117 Nighthawk (1983), Eurofighter Typhoon |
+| 4. og 4,5. generation | F-14 Tomcat, A-10, F-16, MiG-29, F-15C, F-15E Strike Eagle, Su-27, Rafale, F-117 Nighthawk (1983), Eurofighter Typhoon |
 | 5. generation | F-35A, F-22, Su-57 |
 | Helikoptre | Bell UH-1 Huey, Bell AH-1 Cobra, Mil Mi-24 Hind, AH-64 Apache, Kamov Ka-52 |
 
@@ -176,6 +179,8 @@ Sporlys fra kanoner og maskingeværer og flakgranater på vej op tegnes skarpt, 
 **Me 163 Komet** har raketmotor: den stiger og accelererer som intet andet fly, men har kun brændstof til 60 s fuld gas (HUD: RAKET). Derefter er den et koldt svævefly. Brændstoffet fyldes op i hver runde og ved hvert nyt liv.
 
 **A-6 Intruder** og **F-117 Nighthawk** er bombefly: langsomme uden efterbrænder, ingen kanon og ingen våben mod fly (som de rigtige).
+**Luftværnet er stærkest lavt:** i den nederste tredjedel af himlen virker det fuldt. Højere oppe spreder flakken mere, rammer svagere og lader langsommere, og SAM-stationer er længere om at låse; helt oppe ved loftet er det ca. en sjettedel så farligt.
+
 **F-117** er stealth: radarmissiler, radar-SAM og radarstyret luftværn ser den først inden for 240 px.
 IR-missiler og kanoner uden radar kan stadig se den, men motoren er kold.
 
@@ -228,10 +233,16 @@ og erstatter flyets anden våbenplads. Gule hjørner markerer målene, og en pil
 | **FORSVAR BASEN** | Skyd bombeflyene ned. Mister du 2 af 3 bygninger, er det tabt | 3 bølger bombefly med jagereskorte |
 | **REDNINGEN** | Kun helikoptre: land ved den nedskudte pilot, vent til han er om bord, og land på din landingsplads | Luftværn og fjendtlige helikoptre og jagere |
 
-- **Bomber:** tryk på missiltasten. Hold for flere. **Bombesigtet** regner bombens bane ud tik for tik, med samme fysik som spillet,
-  og tegner den som prikker. Krydset med klammer viser nedslaget og sprængradius. Ligger nedslaget uden for skærmen, peger en pil derhen.
-  Er der et fjendtligt mål forude, står der **BOMBE: MÅL OM 1,8 S**. Når nedslaget rammer målet, bliver sigtet grønt og blinker **SLIP!**
-- **Raketter:** hold missiltasten for en salve fremad. I et dyk viser et orange firkantsigte, hvor de rammer jorden.
+- **Bomber:** tryk på missiltasten. Hold for flere. **Bombesigtet** har tre trin:
+  1. **På vej mod målet:** en pil ved kanten (eller en pil nedad, når målet er under skærmen) peger på næste mål med afstand,
+     og øverst står **SLIP OM 3,2 S** med en bjælke, der løber ud. Der bippes ved 3, 2 og 1 sekund.
+  2. **Signal:** når en bombe sluppet nu rammer et mål, blinker **SLIP!** grønt, og der lyder en tone.
+  3. **Tæt på jorden** (under ca. en tredjedel af højden over målet): bombens bane tegnes som en stiplet rød bue fra flyet ned til nedslaget og følger fart og højde. Krydset med klammer
+     er nedslag og sprængradius. Buen er grøn, når den rammer, og orange med **FORHINDRING I VEJEN**, hvis en bygning eller bakke
+     tager bomben først. Buen toner ind, og kameraet glider frem og ned, så buen og nedslaget kommer med på skærmen. Højere oppe vises kun pil, afstand og nedtælling.
+  Sigtet regner med køretøjer i bevægelse (konvojer), og computerens bombefly bruger samme målsøgning.
+- **Raketter:** hold missiltasten for en salve fremad. I et dyk viser et firkantsigte, hvor de sprænger; det er grønt med **SKYD!**,
+  når de rammer et mål, og tager højde for bygninger og raketternes rækkevidde.
 - **Antiradar- og panserværnsmissiler:** hold missiltasten til målet er låst, og slip for at affyre.
 - Når missionen er slut: **Enter** = prøv igen, **Backspace** = menu.
 
@@ -250,7 +261,7 @@ Hver side har sit eget land (venstre og højre halvdel af banen). **Luftværnet 
 | Vestfronten 1917 | Skyttegrave, kratere, pigtråd og en kirkeruin. Røg over ingenmandsland | Maskingeværreder, "Archie"-luftværn (hvide skyer) og observationsballoner, der kan skydes ned |
 | Normandiet 1944 | Marker, hække, kirketårn og fabrik med høje skorstene. Byen brænder | 88 mm flak højt oppe, Bofors 40 mm lavt og spærreballoner med livsfarlige wirer |
 | MiG Alley 1951 | Sneklædte bjerge, man kan gemme sig bag | Radarstyret 85 mm flak og 37 mm i dalene |
-| Vietnam 1967 | Jungle, rismarker og kalkstenstårne | SA-2-raketter (radar, skal holde sigtelinje), ZPU, 37 mm og SA-7 skulderraketter (IR bagfra) |
+| Vietnam 1967 | Jungle og rismarker (kalkstensbjerge i baggrunden) | SA-2-raketter (radar, skal holde sigtelinje), ZPU, 37 mm og SA-7 skulderraketter (IR bagfra) |
 | Ørkenbyen i dag | Højhuse, en radiomast og brændende oliebrønde | Tor-raketter (radar), Igla (IR fra alle vinkler) og radarstyrede maskinkanoner |
 
 Maskingeværer og maskinkanoner på jorden skyder i korte, sjældnere byger og når kun op i lav højde

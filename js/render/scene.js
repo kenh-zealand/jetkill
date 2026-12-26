@@ -29,10 +29,18 @@ export class Camera {
     return this.h / 2 - (wy - this.y);
   }
 
-  follow(x, y, a, v, dtFrame, snap) {
+  /** focus: { dx, y } – et punkt, der også skal ses (bombens nedslag: afstand fra flyet og højde), eller undefined. */
+  follow(x, y, a, v, dtFrame, snap, focus) {
     const lead = Math.min(v * 0.35, this.w * 0.2);
-    const tx = x + Math.cos(a * Math.PI * 2) * lead;
+    let tx = x + Math.cos(a * Math.PI * 2) * lead;
     let ty = y + Math.sin(a * Math.PI * 2) * lead * 0.5;
+    if (focus) {
+      // bombesigte: kameraet ligger midt mellem flyet og nedslaget, men flyet holdes fri af kanterne
+      const roomX = this.w / 2 - 60;
+      const roomY = this.h / 2 - 50;
+      tx = x + Math.max(-roomX, Math.min(roomX, focus.dx / 2));
+      ty = y - Math.max(0, Math.min(roomY, (y - focus.y) / 2 + 20));
+    }
     const minY = this.h / 2 - 40; // jorden kan ses i bunden
     const maxY = CEILING + 120 - this.h / 2;
     ty = Math.max(minY, Math.min(maxY, ty));

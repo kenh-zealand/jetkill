@@ -768,6 +768,8 @@ const ART = {
 };
 
 // set forfra (bruges midt i et fladt sving, hvor flyet peger ind i skærmen)
+ART.f15e = ART.f15;
+
 const FRONT = {
   camel: [
     'kkkkkkkkkkkkkkkkkkkkkkk',
@@ -885,7 +887,7 @@ const FRONT_OF = {
   me262: ['jet', 'v', 'u'], meteor: ['jet', 'g', 'G'], f86: ['jet', 'u', 'U'], mig15: ['jet', 'u', 'U'],
   draken: ['jet', 'v', 'V'], mig21: ['jet', 'u', 'U'], mirage: ['jet', 'g', 'G'], f4: ['twin', 'z', 'G'],
   uh1: ['heli', 'v', 'V'], ah1: ['heli', 'q', 'q'], mi24: ['heli', 'v', 'e'], ah64: ['heli', 'V', 'V'], ka52: ['heli', 'z', 'Z'],
-  mig29: ['twin', 'g', 'G'], f15: ['twin', 'g', 'G'], su27: ['twin', 'C', 'g'], f35: ['jet', 'Z', 'z'], f22: ['twin', 'Z', 'z'],
+  mig29: ['twin', 'g', 'G'], f15: ['twin', 'g', 'G'], f15e: ['twin', 'G', 'G'], su27: ['twin', 'C', 'g'], f35: ['jet', 'Z', 'z'], f22: ['twin', 'Z', 'z'],
   a6: ['twin', 'g', 'w'], ju87: ['prop', 'q', 'C'], me163: ['jet', 'v', 'u'],
   me110: ['twin', 'g', 'u'], he111: ['twin', 'q', 'C'], b17: ['twin', 'u', 'U'], f111: ['twin', 'g', 'G'], rafale: ['twin', 'g', 'z'], f14: ['twin', 'g', 'G'], a10: ['twin', 'g', 'G'], il2: ['prop', 'v', 'V'], hs129: ['twin', 'g', 'G'], fa18: ['twin', 'g', 'G'], mig23: ['jet', 'u', 'U'], mig25: ['twin', 'g', 'G'], harrier: ['jet', 'g', 'G'], tornado: ['twin', 'g', 'G'], su25: ['twin', 'u', 'U'], typhoon: ['jet', 'g', 'G'], su57: ['twin', 'Z', 'z'], f117: ['twin', 'Z', 'H'],
 };

@@ -152,6 +152,8 @@ MISSILES.push(
   { ...AG, id: 'harm', name: 'HARM', short: 'ARM', kind: 'arm', cone: 0.16, range: 2100, lockTime: 1.0, burn: 4, accel: 420, vmax: 860, gLimit: 18, turnMax: 3.5, life: 13, prox: 12, blast: 26, dmg: 100 },
   { ...AG, id: 'tow', name: 'TOW', short: 'PV', kind: 'atgm', cone: 0.07, range: 850, lockTime: 1.2, burn: 1.5, accel: 320, vmax: 380, gLimit: 10, turnMax: 2.6, life: 7, blast: 14, dmg: 75 },
   { ...AG, id: 'shturm', name: 'SHTURM', short: 'PV', kind: 'atgm', cone: 0.07, range: 950, lockTime: 1.1, burn: 1.8, accel: 360, vmax: 430, gLimit: 10, turnMax: 2.6, life: 7, blast: 14, dmg: 75 },
+  // AGM-65 Maverick: tv-/IR-styret missil mod kampvogne og stillinger (A-10's hovedvåben mod panser)
+  { ...AG, id: 'agm65', name: 'AGM-65 MAVERICK', short: 'AGM', kind: 'atgm', cone: 0.12, range: 1400, lockTime: 1.0, burn: 2.5, accel: 420, vmax: 520, gLimit: 12, turnMax: 2.8, life: 10, blast: 22, dmg: 110 },
   { ...AG, id: 'hellfire', name: 'HELLFIRE', short: 'PV', kind: 'atgm', cone: 0.1, range: 1100, lockTime: 0.8, burn: 2, accel: 420, vmax: 480, gLimit: 14, turnMax: 3.2, life: 8, blast: 16, dmg: 85 },
   { ...AG, id: 'vikhr', name: 'VIKHR', short: 'PV', kind: 'atgm', cone: 0.09, range: 1150, lockTime: 0.9, burn: 2, accel: 450, vmax: 520, gLimit: 14, turnMax: 3.2, life: 8, blast: 16, dmg: 85 },
 );

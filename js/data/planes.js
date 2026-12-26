@@ -32,6 +32,7 @@
 //   rwr        radaradvarsel: hører når fjendens radar ser/låser på flyet
 //   missiles   op til to missiltyper: [{ type, count }] (flyets standardbevæbning)
 //   loadouts   andre våbenvalg: [{ name, missiles, flares, chaff, turnK }] (turnK: lettere fly vender bedre)
+//   stdName    navn foran standardvalget (fx 'F-15C LUFTKAMP')
 //              Alle fly med missiler kan også vælge "KUN KANON" (lettere, vender lidt bedre).
 //   radarK     radarens rækkevidde for radarmissiler (1 = normal)
 //   flares/chaff  antal modtræk
@@ -392,9 +393,10 @@ export const PLANES = [
     id: 'a10', name: 'Fairchild A-10 Thunderbolt II', era: "1970'erne", engine: 'jet', striker: true,
     thrust: 50, abThrust: 0, vmax: 230, stall: 62, corner: 160, turnDeg: 118, push: 0.5, torque: 0, indK: 1.3,
     rollTime: 0.36, gLimit: 6.5, flatTime: 1.8, flatKeep: 0.72, irSig: 0.8, rcs: 1.2, rwr: true,
-    missiles: [M('aim9m', 2), M('mk82', 6)], flares: 30, chaff: 20, hp: 190, hitR: 12,
+    // tre våbentyper: Sidewinder til selvforsvar, Mk 82-bomber og Maverick mod panser
+    missiles: [M('aim9m', 2), M('mk82', 6), M('agm65', 2)], flares: 30, chaff: 20, hp: 190, hitR: 12,
     gun: { name: 'GAU-8 AVENGER 30 MM', rate: 40, speed: 500, dmg: 12, spread: 0.007, life: 0.95, ammo: 300, avenger: true, heat: 0, cool: 1, sound: 'mg-gatling', sight: 'lead' },
-    pros: 'Panserbeskyttet: tåler mest af jetflyene. GAU-8-kanonen er enorm. Mk 82-bomber og AIM-9 til selvforsvar',
+    pros: 'Panserbeskyttet: tåler mest af jetflyene. GAU-8-kanonen er enorm. Mk 82-bomber, Maverick mod panser og AIM-9 til selvforsvar',
     cons: 'Langsom uden efterbrænder',
   },  {
     id: 'harrier', name: 'BAe Sea Harrier FRS.1', era: "1980'erne", engine: 'jet',
@@ -459,9 +461,19 @@ export const PLANES = [
     id: 'f15', name: 'F-15C Eagle', era: '4. generation', engine: 'jet',
     thrust: 82, abThrust: 75, vmax: 345, stall: 88, corner: 235, turnDeg: 128, push: 0.45, torque: 0, indK: 1.15,
     rollTime: 0.3, gLimit: 7.5, flatTime: 2.4, flatKeep: 0.72, irSig: 1.15, rcs: 1.3, rwr: true, radarK: 1.3,
-    missiles: [M('aim9m', 2), M('aim120', 4)], flares: 15, chaff: 15, hp: 125, hitR: 12, gun: { ...GUN.m61, ammo: 180 },
-    pros: 'Stærkeste radar. Hurtig og stiger stærkt',
-    cons: 'Stor på radar',
+    // ren luftkampversion; jordangrebsversionen er F-15E (eget fly nedenfor)
+    missiles: [M('aim9m', 4), M('aim120', 4)], flares: 15, chaff: 15, hp: 125, hitR: 12, gun: { ...GUN.m61, ammo: 180 },
+    pros: 'Stærkeste radar. Hurtig og stiger stærkt. 4 + 4 missiler',
+    cons: 'Stor på radar. Ingen våben mod jordmål',
+  },
+  {
+    id: 'f15e', name: 'F-15E Strike Eagle', era: '4. generation', engine: 'jet', striker: true,
+    thrust: 84, abThrust: 72, vmax: 335, stall: 92, corner: 235, turnDeg: 118, push: 0.45, torque: 0, indK: 1.15,
+    rollTime: 0.33, gLimit: 7.5, flatTime: 2.4, flatKeep: 0.72, irSig: 1.2, rcs: 1.4, rwr: true, radarK: 1.25,
+    // tosædet jagerbomber: GBU-12-laserbomber og 2 + 2 missiler til selvforsvar
+    missiles: [M('aim9m', 2), M('aim120', 2), M('gbu12', 8)], flares: 25, chaff: 25, hp: 140, hitR: 12, gun: { ...GUN.m61, ammo: 180 },
+    pros: 'Jagerbomber: 8 GBU-12-laserbomber og stadig AIM-9 og AMRAAM. Stærk radar og tåler mere',
+    cons: 'Tungere end F-15C: drejer og accelererer dårligere. Stor på radar',
   },
   {
     id: 'su27', name: 'Su-27', era: '4. generation', engine: 'jet',
@@ -583,7 +595,7 @@ export const PERIODS = [
   { name: "1930'ERNE OG 2. VERDENSKRIG", short: '2. VK', ids: ['i16', 'spitfire', 'bf109', 'fw190', 'p51', 'p47', 'zero', 'yak3', 'il2', 'hs129', 'me110', 'ju87', 'he111', 'b17', 'me163', 'me262'] },
   { name: 'KOREAKRIGEN', short: 'KOREA', ids: ['meteor', 'f86', 'mig15'] },
   { name: "1960'ERNE, 70'ERNE OG VIETNAM", short: "60-70'ER", ids: ['draken', 'mig21', 'mirage', 'f4', 'a6', 'f111', 'mig23', 'mig25'] },
-  { name: '4. OG 4,5. GENERATION (1974-2005)', short: '4. GEN', ids: ['f14', 'a10', 'harrier', 'tornado', 'su25', 'f16', 'fa18', 'mig29', 'f15', 'su27', 'rafale', 'f117', 'typhoon'] },
+  { name: '4. OG 4,5. GENERATION (1974-2005)', short: '4. GEN', ids: ['f14', 'a10', 'harrier', 'tornado', 'su25', 'f16', 'fa18', 'mig29', 'f15', 'f15e', 'su27', 'rafale', 'f117', 'typhoon'] },
   { name: '5. GENERATION', short: '5. GEN', ids: ['f35', 'f22', 'su57'] },
   { name: 'HELIKOPTRE', short: 'HELI', ids: ['uh1', 'ah1', 'mi24', 'ah64', 'ka52'] },
 ];
@@ -615,7 +627,8 @@ export function planeById(id) {
 
 /** Alle våbenvalg for et fly: standard, flyets egne alternativer og "KUN KANON". */
 export function loadoutsOf(pl) {
-  const std = { name: pl.missiles.length ? pl.missiles.map((m) => `${m.count}× ${missileName(m.type)}`).join(' + ') : 'KANONER', missiles: pl.missiles };
+  const auto = pl.missiles.length ? pl.missiles.map((m) => `${m.count}× ${missileName(m.type)}`).join(' + ') : 'KANONER';
+  const std = { name: pl.stdName ? `${pl.stdName}: ${auto}` : auto, missiles: pl.missiles };
   const list = [std, ...(pl.loadouts || [])];
   if (!pl.gun.none && pl.missiles.length) list.push({ name: 'KUN KANON (LETTERE)', missiles: [], turnK: 1.06, thrK: 1.03 });
   return list;
@@ -659,7 +672,15 @@ export function withSpecial(pl, type, count) {
   if (!type) return pl;
   const key = `${pl.id}:${pl.loadName || ''}:${type}:${count}`;
   if (!specCache.has(key)) {
-    const missiles = (pl.missiles || []).slice(0, 1).concat([{ type, count }]);
+    const list = pl.missiles || [];
+    // har flyet allerede missionsvåbnet (eller egne bomber, når missionen giver bomber), beholder det hele sin
+    // bevæbning (fx A-10: AIM-9, Mk 82 og Maverick; F-15E: AIM-9, AIM-120 og GBU-12);
+    // ellers tager missionsvåbnet anden plads, og en eventuel tredje plads bliver
+    const kindOf = (t) => (MISSILES.find((x) => x.id === t) || {}).kind;
+    const has = list.findIndex((m) => m.type === type || (kindOf(m.type) === 'bomb' && kindOf(type) === 'bomb'));
+    const missiles = has >= 0
+      ? list.map((m, k) => (k === has ? { type: m.type, count: Math.max(m.count, count) } : m))
+      : list.slice(0, 1).concat([{ type, count }], list.slice(2));
     specCache.set(key, { ...pl, missiles, cd0: undefined, special: type });
   }
   return specCache.get(key);
