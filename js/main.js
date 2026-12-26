@@ -14,7 +14,7 @@ import { drawTutorial } from './render/hud.js';
 import { Tutorial, TUTORIAL_PLANE, TUTORIAL_HELI, TUTORIAL_HELI_TARGET, HELI_STEPS } from './tutorial.js';
 import { drawHud, drawHelp, drawTitle, drawSelect, drawArenaSelect, drawMatchOverlay, drawBaseHud, drawNet, drawMissionSelect, drawMissionHud, MODES, PLAYER_COLORS, navSelect } from './render/hud.js';
 import { MISSIONS } from './sim/mission.js';
-import { planeSprites } from './render/sprites.js';
+import { planeSprites, warmPlane } from './render/sprites.js';
 import { Input } from './input.js';
 import { Sfx } from './audio/sfx.js';
 import { Tones } from './audio/tones.js';
@@ -24,7 +24,7 @@ import { botInput, nearestFoe } from './sim/bot.js';
 import { MISSILES } from './data/missiles.js';
 import { Link, netInfo } from './net/link.js';
 import { NetSession } from './net/rollback.js';
-import { drawText } from './render/font.js';
+import { drawText, beginText, flushText } from './render/font.js';
 import { C } from './render/hud.js';
 
 const BOT_PLANE = 'f16';
@@ -39,6 +39,7 @@ low.width = SCREEN_W;
 low.height = SCREEN_H;
 const ctx = low.getContext('2d');
 ctx.imageSmoothingEnabled = false;
+beginText(ctx);
 
 function resize() {
   const s = Math.min(window.innerWidth / SCREEN_W, window.innerHeight / SCREEN_H);
@@ -73,6 +74,9 @@ function present() {
   out.setTransform(1, 0, 0, 1, 0, 0);
   out.imageSmoothingEnabled = false;
   out.drawImage(low, 0, 0, canvas.width, canvas.height);
+  // teksten tegnes skarpt i fuld opløsning ovenpå
+  flushText(out, canvas.width / SCREEN_W);
+  beginText(ctx);
 }
 window.addEventListener('resize', resize);
 
@@ -221,7 +225,10 @@ function toNetSelect() {
   const old = cursors.find((c) => c.me === false);
   net.session = null;
   const prevMe = cursors.find((c) => c.me);
-  const mine = { sel: prevMe ? prevMe.sel : 5, load: prevMe ? prevMe.load | 0 : 0, ready: false, me: true, color: PLAYER_COLORS[net.local], label: 'DIG' };
+  // værten kender banen: første gang starter markøren på et fly fra banens æra
+  const eraPair = net.local === 0 && ERA_PLANES[ARENAS[arenaSel].era];
+  const eraSel = eraPair ? PLANES.findIndex((p) => p.id === eraPair[0]) : -1;
+  const mine = { sel: prevMe ? prevMe.sel : eraSel >= 0 ? eraSel : 5, load: prevMe ? prevMe.load | 0 : 0, ready: false, me: true, color: PLAYER_COLORS[net.local], label: 'DIG' };
   const theirs = { sel: old ? old.sel : 5, load: old ? old.load | 0 : 0, ready: old ? old.ready : false, me: false, color: PLAYER_COLORS[1 - net.local], label: 'MODSTANDER' };
   cursors = net.local === 0 ? [mine, theirs] : [theirs, mine];
   readyTimer = 0;
@@ -237,6 +244,7 @@ function startNetGame(m) {
   for (const c of cursors) c.ready = false; // klar til næste flyvalg (omkamp)
   arenaSel = m.arena | 0;
   world = makeWorld(m.planes, m.seed, MODE.DUEL, { arena: m.arena | 0, loads: m.loads || [0, 0], rnd: m.rnd || [0, 0] });
+  world.players.forEach((p) => warmPlane(p.planeId));
   net.session = new NetSession(world, net.local, (o) => net.link.send(o));
   net.stallT = 0;
   net.left = false;
@@ -315,6 +323,17 @@ function toSelect(isDuel) {
         { sel: f16, load: 0, ready: false, color: PLAYER_COLORS[1], label: 'SPILLER 2' },
       ]
     : [{ sel: cursors[0] ? cursors[0].sel : 5, load: cursors[0] ? cursors[0].load | 0 : 0, ready: false, color: PLAYER_COLORS[0], label: 'DIT FLY' }];
+  // flyvetest og duel: startvalget er fly fra banens æra (åben himmel: som før)
+  const pair = ERA_PLANES[ARENAS[arenaSel].era];
+  if (pair && arenaFor !== 'mission') {
+    cursors.forEach((c, i) => {
+      const k = PLANES.findIndex((p) => p.id === pair[i % 2]);
+      if (k >= 0) {
+        c.sel = k;
+        c.load = 0;
+      }
+    });
+  }
   // mission: startvalget er et fly fra banens æra, der passer til missionen (andre fly kan stadig vælges)
   if (!isDuel && arenaFor === 'mission') {
     const id = missionDefault(MISSIONS[missionSel].id, ARENAS[arenaSel].era);
@@ -328,6 +347,12 @@ function toSelect(isDuel) {
   if (!isDuel && heliOnly() && !PLANES[cursors[0].sel].heli) cursors[0].sel = PLANES.findIndex((p) => p.heli);
   readyTimer = 0;
 }
+
+// standardfly pr. æra i flyvetest og duel: [spiller 1, spiller 2]
+const ERA_PLANES = {
+  ww1: ['camel', 'dr1'], ww2: ['spitfire', 'bf109'], korea: ['f86', 'mig15'],
+  vietnam: ['f4', 'mig21'], modern: ['f16', 'mig29'],
+};
 
 // standardfly pr. mission og æra: angreb og konvoj får et angrebsfly, resten en jager
 const MISSION_PLANES = {
@@ -372,6 +397,7 @@ function startGame() {
   if (!duel && !mission) { ids.push(soloTarget || ARENAS[arenaSel].bot || BOT_PLANE); loads.push(0); }
   soloTarget = null; // flyvetest: et målfly fra banens æra
   world = makeWorld(ids, (Math.random() * 1e9) | 0, mission ? MODE.MISSION : duel ? MODE.DUEL : MODE.SOLO, { arena: arenaSel, loads, mission: missionSel, rnd: duel ? cursors.map(rndOf) : null });
+  world.players.forEach((p) => warmPlane(p.planeId));
   ui.banner = null;
   tut = null;
   prev = cloneWorld(world);
@@ -873,6 +899,7 @@ function viewOf(i) {
     flat: s.flat > 0 ? Math.max(0, Math.min(1, 1 - (s.flat + DT - acc) / s.flatT)) : 0,
     flatA: s.flatA,
     flatInv: s.inv,
+    n: s.n, // g-belastning (flyet krænger i hårde sving)
   };
 }
 
@@ -1054,7 +1081,10 @@ function frame(now) {
       } else readyTimer = 0;
     }
   }
-  if (optsMenu.open) optsMenu.draw(ctx, time);
+  if (optsMenu.open) {
+    beginText(ctx); // spillets tekst ligger under indstillingerne
+    optsMenu.draw(ctx, time);
+  }
   present();
   updateAudio();
   requestAnimationFrame(frame);

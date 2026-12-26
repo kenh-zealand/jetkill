@@ -3,7 +3,7 @@
 // HUD'en tegnes i et kamera-vindue (cam.w × cam.h), så den virker både på hel skærm
 // (flyvetest) og i en halv skærm (duel på delt skærm).
 
-import { drawText, drawTextShadow, textWidth } from './font.js';
+import { drawText, drawTextShadow, textWidth, drawHiImage } from './font.js';
 import { SCREEN_W, SCREEN_H } from './scene.js';
 import { WORLD_W, CEILING, maxThrottle, preparePlane, thrustAt, GRAV } from '../sim/flight.js';
 import { PHASE, WIN_SCORE, baseOf, SERVICE_TIME } from '../sim/state.js';
@@ -817,9 +817,16 @@ export function drawSelect(ctx, cursors, time, duel, net, arenaName, mission) {
         const k = cursors.indexOf(c);
         frame(ctx, x + k * 2, y + k * 2, tw - k * 4, th - k * 4, c.color);
       });
-      const spr = planeSprites(pl.id).base;
+      const set = planeSprites(pl.id);
+      const spr = set.base;
       const bob = here.length ? Math.round(Math.sin(time * 4) * 1) : 0;
-      ctx.drawImage(spr, x + ((tw - spr.width) >> 1), y + 5 + bob);
+      // 3D-fly tegnes 1,6 gange større i skarp opløsning, så formen kan ses
+      const z = set.model ? Math.min(1.6, (tw - 8) / spr.width, 24 / spr.height) : 1;
+      const iw = spr.width * z;
+      const ih = spr.height * z;
+      const sx = x + (tw - iw) / 2;
+      const sy = y + 3 + (25 - ih) / 2 + bob;
+      if (!(set.model && drawHiImage(ctx, set.hd4, sx, sy, iw, ih))) ctx.drawImage(spr, x + ((tw - spr.width) >> 1), y + 5 + bob);
       drawText(ctx, shortName(pl), x + tw / 2, y + th - 10, here.length ? C.white : C.grey, 'center');
     }
     gy += Math.ceil(P.count / GRID_COLS) * (th + gap) + 4;
@@ -900,8 +907,11 @@ function drawPlanePanel(ctx, c, x, y, w, h, time) {
   for (const line of wrapText(pl.name.toUpperCase(), 33)) { drawText(ctx, line, x + 5, yy, C.white); yy += 8; }
   drawText(ctx, pl.era.toUpperCase(), x + 5, yy, C.grey);
   yy += 10;
-  const spr = planeSprites(pl.id).base;
-  ctx.drawImage(spr, x + ((w - spr.width * 2) >> 1), yy + Math.round(Math.sin(time * 3) * 1), spr.width * 2, spr.height * 2);
+  const set = planeSprites(pl.id);
+  const spr = set.base;
+  const px = x + ((w - spr.width * 2) >> 1);
+  const py = yy + Math.round(Math.sin(time * 3) * 1);
+  if (!(set.model && drawHiImage(ctx, set.hd4, px, py, set.hd4.width / 2, set.hd4.height / 2))) ctx.drawImage(spr, px, py, spr.width * 2, spr.height * 2);
   yy += 32;
   planeStats(pl).forEach(([label, v]) => {
     drawText(ctx, label, x + 5, yy, C.grey);

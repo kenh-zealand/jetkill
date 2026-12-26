@@ -342,9 +342,11 @@ export const PLANES = [
     id: 'a6', name: 'A-6 Intruder', era: "1960'erne", engine: 'jet', striker: true,
     thrust: 52, abThrust: 0, vmax: 255, stall: 80, corner: 190, turnDeg: 88, push: 0.45, torque: 0, indK: 1.5,
     rollTime: 0.5, gLimit: 6, flatTime: 2.4, flatKeep: 0.7, irSig: 0.75, rcs: 1.3, rwr: true,
-    missiles: [M('mk82', 12)], flares: 20, chaff: 30, hp: 150, hitR: 12,
+    // i Vietnam fløj A-6 med Mk 82-bomber og AGM-45 Shrike mod luftværnets radarer
+    missiles: [M('mk82', 10), M('shrike', 2)], flares: 20, chaff: 30, hp: 150, hitR: 12,
     gun: GUN.none,
-    pros: 'Bombefly: 12 Mk 82-bomber. Tåler meget',
+    arm: ['shrike', 2],
+    pros: 'Bombefly: 10 Mk 82-bomber og 2 Shrike mod radarer. Tåler meget',
     cons: 'Ingen kanon og ingen våben mod fly. Langsom uden efterbrænder',
   },
   {

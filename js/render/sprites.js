@@ -4,35 +4,10 @@
 // Ved opstart drejes hvert fly i 64 vinkler med "nærmeste pixel" (ingen udtværing),
 // i tre udgaver: på ret køl, midt i et halvrul (set fra kanten) og på ryggen.
 
-export const PAL = {
-  k: '#1a1c2c', // kontur
-  w: '#f4f4f4',
-  g: '#94b0c2',
-  G: '#566c86',
-  H: '#333c57',
-  y: '#ffcd75',
-  o: '#ef7d57',
-  r: '#b13e53',
-  b: '#3b5dc9',
-  B: '#29366f',
-  c: '#73eff7', // cockpit
-  C: '#41a6f6',
-  n: '#a7f070',
-  N: '#38b764',
-  D: '#257179',
-  v: '#7a8a3a', // oliven
-  V: '#4f5a24',
-  s: '#d9b38c', // lærred/khaki
-  e: '#8b5a2b',
-  R: '#e43b44', // knaldrød (Fokker Dr.I)
-  u: '#c0cbdc', // sølv/aluminium
-  U: '#8b9bb4',
-  Y: '#feae34', // guldbelagt cockpit (stealth)
-  z: '#5a6988', // grå
-  Z: '#3a4466', // mørkegrå
-  q: '#265c42', // mørkegrøn
-  p: '#e8dcb0', // lys grå-beige (Zero)
-};
+import { PAL } from './palette.js';
+import { MODELS } from './models.js';
+import { buildMesh, renderModel } from './model3d.js';
+export { PAL };
 
 const ART = {
   camel: [
@@ -1004,12 +979,90 @@ export function frontSprite(id) {
   return frontCache.get(id);
 }
 
+// ---------------------------------------------------------------- 3D-modeller
+const meshes = new Map();
+const views = new Map();
+const PHI_STEPS = 24; // rul: 15° pr. billede
+const PSI_STEPS = 12; // kurs i pedalsving: 15° pr. billede
+
+/** Har flyet en 3D-model (alle fly undtagen helikopterne)? */
+export function hasModel(id) {
+  return !!MODELS[id];
+}
+
+function meshOf(id) {
+  if (!meshes.has(id)) meshes.set(id, buildMesh(MODELS[id], ART[id] ? ART[id][0].length : 36));
+  return meshes.get(id);
+}
+
 /**
- * Hent sprites for et fly: { upright[64], edge[64], inverted[64], w, h, base }.
- * base er et uroteret billede (til menuer).
+ * Flyet set med rul phi og kurs psi (radianer), i skala S (1 = spilpixel, 2 = dobbelt opløsning).
+ * Billederne gemmes, så hver vinkel kun tegnes én gang.
+ */
+export function planeView(id, phi, psi, S) {
+  const pi = (((Math.round((phi / (Math.PI * 2)) * PHI_STEPS) % PHI_STEPS) + PHI_STEPS) % PHI_STEPS);
+  const si = Math.max(0, Math.min(PSI_STEPS, Math.round((psi / Math.PI) * PSI_STEPS)));
+  const key = `${id}|${pi}|${si}|${S}`;
+  let img = views.get(key);
+  if (!img) {
+    img = renderModel(meshOf(id), (pi / PHI_STEPS) * Math.PI * 2, (si / PSI_STEPS) * Math.PI, S);
+    views.set(key, img);
+  }
+  return img;
+}
+
+function renderSide(id, S) {
+  return renderModel(meshOf(id), 0, 0, S);
+}
+
+/** Tegn et flys rul-billeder på forhånd (ved kampstart), så første rul ikke hakker. */
+export function warmPlane(id) {
+  if (!MODELS[id]) return;
+  for (let i = 0; i < PHI_STEPS; i++) {
+    planeView(id, (i / PHI_STEPS) * Math.PI * 2, 0, 2);
+    planeView(id, (i / PHI_STEPS) * Math.PI * 2, 0, 1);
+  }
+}
+
+/** Beskær et lærred til det tegnede område (til menuerne). */
+function cropCanvas(cv) {
+  const c = cv.getContext('2d');
+  const d = c.getImageData(0, 0, cv.width, cv.height).data;
+  let x0 = cv.width, y0 = cv.height, x1 = -1, y1 = -1;
+  for (let y = 0; y < cv.height; y++) {
+    for (let x = 0; x < cv.width; x++) {
+      if (!d[(y * cv.width + x) * 4 + 3]) continue;
+      if (x < x0) x0 = x;
+      if (x > x1) x1 = x;
+      if (y < y0) y0 = y;
+      if (y > y1) y1 = y;
+    }
+  }
+  if (x1 < 0) return cv;
+  const out = document.createElement('canvas');
+  out.width = x1 - x0 + 1;
+  out.height = y1 - y0 + 1;
+  out.getContext('2d').drawImage(cv, -x0, -y0);
+  return out;
+}
+
+/**
+ * Hent sprites for et fly. Fly med 3D-model: { model: true, base, w, h }, hvor base er sidebilledet
+ * til menuerne. Helikoptere: { upright[64], edge[64], inverted[64], w, h, base }.
  */
 export function planeSprites(id) {
   if (cache.has(id)) return cache.get(id);
+  if (MODELS[id]) {
+    const base = cropCanvas(planeView(id, 0, 0, 1));
+    const set = { model: true, base, w: ART[id] ? ART[id][0].length : base.width, h: base.height };
+    // skarpe udgaver til menuerne (tegnes i skærmens fulde opløsning): 2× og 4×
+    let hd2 = null;
+    let hd4 = null;
+    Object.defineProperty(set, 'hd2', { get: () => hd2 || (hd2 = cropCanvas(renderSide(id, 2))) });
+    Object.defineProperty(set, 'hd4', { get: () => hd4 || (hd4 = cropCanvas(renderSide(id, 4))) });
+    cache.set(id, set);
+    return set;
+  }
   const art = parseArt(ART[id] || ART.f16);
   const set = { upright: [], edge: [], inverted: [], w: art.w, h: art.h };
   for (let i = 0; i < ANGLES; i++) {

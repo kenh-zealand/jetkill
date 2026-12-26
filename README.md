@@ -50,7 +50,7 @@ I flyvetest virker begge sæt taster, og H viser hjælp. M slår lyden til og fr
 
 **F10 = indstillinger** (sætter spillet på pause, undtagen over netværk). Her kan man indstille lydeffekter og musik (0–100 %),
 slå skærmrystelser og skarp grafik (fly og sporlys i fuld opløsning) til og fra, skifte til fuldskærm og se **versionsloggen**.
-Indstillingerne gemmes i browseren. Versionen står nederst i vinduet (nu 1.13.1, se `js/options.js`).
+Indstillingerne gemmes i browseren. Versionen står nederst i vinduet (nu 1.15.1, se `js/options.js`).
 
 **Styrt:** når flyet styrter i jorden, lyder det ægte Wilhelm-skrig (kan slås fra i F10). Se CREDITS.md.
 
@@ -109,7 +109,8 @@ I missionerne erstatter flyets eget jordvåben våben nr. 2. Fly, der ikke havde
 | MiG-21 | R-3S og S-5-raketter | – |
 | Mirage III | AIM-9B og R.530 | 250 kg bomber |
 | F-4 | AIM-9D og AIM-7 | Mk 82 (Iron Hand: Shrike) |
-| A-6, F-111 | Mk 82-bomber | – |
+| A-6 Intruder | 10× Mk 82 og 2× AGM-45 Shrike (anti-radar) | Iron Hand: Shrike |
+| F-111 | Mk 82-bomber | – |
 | MiG-23 | R-60 og R-23 | – |
 | MiG-25 | R-40T og R-40R (ingen kanon) | – |
 | F-14 | AIM-9M og AIM-54 Phoenix | Mk 82 |
@@ -128,6 +129,11 @@ I missionerne erstatter flyets eget jordvåben våben nr. 2. Fly, der ikke havde
 | UH-1 | 70 mm raketter | – |
 | AH-1 / AH-64 | TOW / Hellfire og 70 mm raketter | – |
 | Mi-24 / Ka-52 | Shturm / Vikhr og S-5 / S-8-raketter | – |
+
+**Grafik:** flyene er små 3D-modeller (`js/render/models.js`, mål i meter), som tegnes som pixelgrafik i dobbelt
+opløsning. Derfor kan de ses fra alle vinkler: vingerne kommer frem i halvrul, når flyet krænger i hårde sving,
+og når det drejer ind i skærmen i et pedalsving. Helikopterne har stadig håndtegnede sprites.
+Teksten tegnes i skærmens fulde opløsning med en fed skrift og mørk kant; store titler beholder pixelskriften.
 
 **Tilfældig kamp** (fly mod fly, også over netværk): tryk **Q** i flyvalget (spiller 2 på delt skærm: **punktum**).
 Stil markøren i den periode, du vil kæmpe i. Du får et nyt tilfældigt fly fra perioden i hver runde, aldrig det samme

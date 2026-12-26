@@ -1,7 +1,7 @@
 // scene.js – himmel, skyer, bakker, jord, fly og partikler. Kun grafik; påvirker ikke simuleringen.
 
 import { WORLD_W, CEILING } from '../sim/flight.js';
-import { planeSprites, pickSprite, frontSprite, rotorFrame } from './sprites.js';
+import { planeSprites, pickSprite, frontSprite, rotorFrame, planeView } from './sprites.js';
 import { Backdrop } from './backdrop.js';
 
 export const SCREEN_W = 640;
@@ -210,6 +210,10 @@ export class Scene {
   drawPlane(ctx, cam, planeId, view, tag) {
     if (!view.alive) return;
     const set = planeSprites(rotorFrame(planeId));
+    if (set.model) {
+      this.drawModelPlane(ctx, cam, planeId, set, view, tag);
+      return;
+    }
     if (view.flat > 0) {
       this.drawFlatTurn(ctx, cam, planeId, set, view, tag);
       return;
@@ -245,6 +249,66 @@ export class Scene {
       ctx.fillRect(x - 1, ty + 1, 3, 1);
       ctx.fillRect(x, ty + 2, 1, 1);
     }
+  }
+
+  /**
+   * Fly med 3D-model. Rul (phi) og kurs (psi) vælger billedet; vinklen a drejer det på skærmen.
+   * - halvrul: flyet ruller med oversiden mod beskueren, så vingerne ses ude til siderne
+   * - hårde sving: flyet krænger, så vingernes overside kommer til syne
+   * - pedalsving: flyet krænger og drejer ind i skærmen og kommer ud den anden vej
+   */
+  drawModelPlane(ctx, cam, planeId, set, view, tag) {
+    const PI = Math.PI;
+    let phi;
+    let psi = 0;
+    let a = view.a;
+    if (view.flat > 0) {
+      const p = view.flat;
+      const bank = Math.sin(PI * p) * 0.95;
+      if (p < 0.5) {
+        psi = PI * p;
+        phi = (view.flatInv ? PI : 0) + bank;
+        a = view.flatA;
+      } else {
+        psi = PI * (1 - p);
+        phi = (view.flatInv ? 0 : PI) + bank;
+        a = 0.5 - view.flatA;
+      }
+    } else if (view.roll > 0) {
+      const r = view.roll;
+      const inv0 = r < 0.5 ? view.inv : 1 - view.inv;
+      phi = inv0 ? PI * (1 - r) : PI * r;
+    } else {
+      // krængning i sving: jo flere g, jo mere ses vingernes overside
+      const g = Math.abs(view.n || 0);
+      const bank = Math.max(0, Math.min(1, (g - 1.4) / 3.5)) * 0.8;
+      phi = view.inv ? PI - bank : bank;
+    }
+    const x = Math.round(cam.sx(view.x));
+    const y = Math.round(cam.sy(view.y));
+    if (view.ab > 0 && !(view.flat > 0)) {
+      const ca = Math.cos(a * PI * 2);
+      const sa = Math.sin(a * PI * 2);
+      const len = 4 + Math.round(view.ab * 6 + Math.random() * 3);
+      for (let i = 0; i < len; i++) {
+        const d = set.w / 2 + i;
+        ctx.fillStyle = i < 2 ? '#f4f4f4' : i < len * 0.5 ? '#ffcd75' : '#ef7d57';
+        ctx.fillRect(Math.round(x - ca * d), Math.round(y + sa * d) - 1, 1, 2);
+      }
+    }
+    if (this.hi) {
+      // dobbelt opløsning på det skarpe lag
+      this.hiDraw(cam.sx(view.x), cam.sy(view.y), a, 0.5, 0.5, planeView(planeId, phi, psi, 2));
+    } else {
+      const img = planeView(planeId, phi, psi, 1);
+      ctx.save();
+      ctx.imageSmoothingEnabled = false;
+      ctx.translate(x, y);
+      ctx.rotate(-a * PI * 2);
+      ctx.drawImage(img, -(img.width >> 1), -(img.height >> 1));
+      ctx.restore();
+    }
+    if (tag) this.drawTag(ctx, x, y - (set.h >> 1) - 9, tag);
   }
 
   /**
