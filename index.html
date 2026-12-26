@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Jetkill</title>
+  <style>
+    html, body { margin: 0; height: 100%; background: #1a1c2c; overflow: hidden; }
+    body { display: flex; align-items: center; justify-content: center; }
+    canvas { image-rendering: pixelated; image-rendering: crisp-edges; display: block; }
+  </style>
+</head>
+<body>
+  <canvas id="game"></canvas>
+  <script>
+    // Åbnet direkte som fil? Så kan browseren ikke hente spillets moduler og lyde.
+    if (location.protocol === 'file:') {
+      document.body.innerHTML = '<div style="color:#f4f4f4;font:20px monospace;max-width:640px;line-height:1.5">' +
+        '<h1 style="color:#ffcd75">Jetkill</h1>' +
+        '<p>Spillet kan ikke åbnes direkte som fil.</p>' +
+        '<p>Start det i stedet fra <b>Jetkill</b> i app-oversigten (mappen Spil), ' +
+        'eller kør <code>./start.sh</code> i mappen <code>~/projekter/spil/jetkill</code>.</p>' +
+        '<p>Adressen er derefter <b>http://localhost:8100/</b></p></div>';
+    }
+  </script>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+{
+  "name": "jetkill",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node test/flight.test.js",
+    "start": "./start.sh"
+  }
+}
