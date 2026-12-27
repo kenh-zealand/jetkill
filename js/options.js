@@ -4,10 +4,14 @@ import { drawText, drawTextShadow } from './render/font.js';
 import { SCREEN_W, SCREEN_H } from './render/scene.js';
 import { ACTIONS, defaultKey, keyName, RESERVED } from './input.js';
 
-export const VERSION = '1.17.0';
+export const VERSION = '1.17.1';
 
 /** Versionslog, nyeste først. */
 export const CHANGELOG = [
+  ['1.17.1', [
+    'DUEL OVER NETVÆRK VIRKER OVER INTERNETTET (WEBRTC VIA PEERJS), OGSÅ PÅ HVER SIT NETVÆRK',
+    'SPILLET LIGGER PÅ KEHA.DK/JETKILL',
+  ]],
   ['1.17.0', [
     'NYT BOMBESIGTE: PIL OG AFSTAND TIL MÅLET, "SLIP OM ... S" MED BIP, "SLIP!" MED TONE',
     'TÆT PÅ JORDEN: BOMBENS BANE SOM STIPLET RØD BUE (GRØN NÅR DEN RAMMER); KAMERAET VISER NEDSLAGET',

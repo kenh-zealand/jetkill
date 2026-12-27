@@ -152,7 +152,9 @@ function toNetMenu() {
   net.view = 'checking';
   net.msg = '';
   netInfo().then((info) => {
-    net.info = info;
+    // på Jetkill-serveren: dens adresser på netværket; ellers (fx keha.dk/jetkill) sidens egen adresse.
+    // Kampen går over internettet (PeerJS) begge steder.
+    net.info = info || { web: location.host + location.pathname.replace(/index\.html$/, '') };
     if (net.view === 'checking') net.view = 'menu';
   });
 }

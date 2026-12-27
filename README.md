@@ -50,7 +50,7 @@ I flyvetest virker begge sæt taster, og H viser hjælp. M slår lyden til og fr
 
 **F10 = indstillinger** (sætter spillet på pause, undtagen over netværk). Her kan man indstille lydeffekter og musik (0–100 %),
 slå skærmrystelser og skarp grafik (fly og sporlys i fuld opløsning) til og fra, skifte til fuldskærm og se **versionsloggen**.
-Indstillingerne gemmes i browseren. Versionen står nederst i vinduet (nu 1.17.0, se `js/options.js`).
+Indstillingerne gemmes i browseren. Versionen står nederst i vinduet (nu 1.17.1, se `js/options.js`).
 
 **Styrt:** når flyet styrter i jorden, lyder det ægte Wilhelm-skrig (kan slås fra i F10). Se CREDITS.md.
 
@@ -294,14 +294,21 @@ Hold missilknappen, så søgeren leder i en kegle foran næsen. Den prikkede keg
 
 ## Duel over netværk (to computere)
 
-Det kræver, at spillet kører på Node-serveren. `./start.sh` vælger den selv, når Node er installeret.
+Spillet ligger på **https://keha.dk/jetkill/** og virker over internettet, også når de to computere er på hver sit netværk.
 
-1. **Computer A** starter Jetkill og vælger **DUEL OVER NETVÆRK** og derefter **OPRET KAMP**. Skærmen viser en kode på 4 bogstaver og en adresse, f.eks. `http://192.168.1.20:8100`.
-2. **Computer B** åbner adressen i sin browser og vælger **DUEL OVER NETVÆRK**, derefter **DELTAG I KAMP**, og skriver koden.
+1. **Computer A** åbner keha.dk/jetkill og vælger **DUEL OVER NETVÆRK** og derefter **OPRET KAMP**. Skærmen viser en kode på 4 bogstaver.
+2. **Computer B** åbner keha.dk/jetkill og vælger **DUEL OVER NETVÆRK**, derefter **DELTAG I KAMP**, og skriver koden.
 3. Begge vælger fly og trykker Enter (klar). Kampen starter, når begge er klar.
 
 Hver spiller har hele skærmen og kan bruge alle taster (WASD eller piletaster) eller en gamepad. Svartiden vises øverst til højre.
-Begge computere skal være på samme netværk. Spil over internettet kommer i fase 7. Spærrer en firewall, skal port 8100 (TCP) åbnes på computer A.
+
+Forbindelsen er WebRTC direkte mellem de to browsere via [PeerJS](https://peerjs.com), som i Robotjagt. PeerJS' gratis
+offentlige server bruges kun til, at de to browsere finder hinanden. Begge skal køre samme version af spillet.
+Kører spillet lokalt på Node-serveren (`./start.sh`), bruges også PeerJS; uden internetforbindelse falder det tilbage
+til Node-serveren, og så skal begge computere være på samme netværk (computer B åbner adressen, skærmen viser).
+
+**keha.dk/jetkill** henter den nyeste version fra GitHub (grenen main) inden for ca. 1 minut efter et push
+(temafilen `page-jetkill.php` i keha.dk's tema; spillets filer kommer fra jsDelivr).
 
 Sådan virker det:
 - Begge computere kører præcis den samme simulering. Der sendes kun, hvilke taster der er trykket ned i hvert tik (60 gange i sekundet).

@@ -683,7 +683,9 @@ export function drawNet(ctx, n, time) {
     drawText(ctx, 'BACKSPACE = TILBAGE', mid, 270, C.grey, 'center');
     return;
   }
-  const addr = n.info && n.info.addrs && n.info.addrs[0] ? `http://${n.info.addrs[0]}:${n.info.port}` : '';
+  // adressen, den anden spiller åbner: Jetkill-serverens netværksadresse eller sidens egen (fx keha.dk/jetkill/)
+  const addr = n.info && n.info.addrs && n.info.addrs[0] ? `http://${n.info.addrs[0]}:${n.info.port}` : (n.info && n.info.web) || '';
+  const lan = !!(n.info && n.info.addrs && n.info.addrs[0]);
   switch (n.view) {
     case 'checking':
     case 'connecting':
@@ -701,7 +703,7 @@ export function drawNet(ctx, n, time) {
       });
       drawText(ctx, 'DEN ANDEN COMPUTER ÅBNER I SIN BROWSER:', mid, 196, C.grey, 'center');
       drawText(ctx, addr || '(INGEN NETVÆRKSADRESSE FUNDET)', mid, 208, C.cyan, 'center', 2);
-      drawText(ctx, 'BEGGE COMPUTERE SKAL VÆRE PÅ SAMME NETVÆRK.', mid, 228, C.grey, 'center');
+      drawText(ctx, lan ? 'ELLER KEHA.DK/JETKILL. VIRKER OGSÅ OVER INTERNETTET.' : 'VIRKER OVER INTERNETTET, OGSÅ PÅ HVER SIT NETVÆRK.', mid, 228, C.grey, 'center');
       drawText(ctx, '↑ ↓ VÆLG    ENTER = OK    BACKSPACE = TILBAGE', mid, 270, C.white, 'center');
       break;
     case 'wait':
