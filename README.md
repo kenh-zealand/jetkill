@@ -50,7 +50,7 @@ I flyvetest virker begge sæt taster, og H viser hjælp. M slår lyden til og fr
 
 **F10 = indstillinger** (sætter spillet på pause, undtagen over netværk). Her kan man indstille lydeffekter og musik (0–100 %),
 slå skærmrystelser og skarp grafik (fly og sporlys i fuld opløsning) til og fra, skifte til fuldskærm og se **versionsloggen**.
-Indstillingerne gemmes i browseren. Versionen står nederst i vinduet (nu 1.19.0, se `js/options.js`).
+Indstillingerne gemmes i browseren. Versionen står nederst i vinduet (nu 1.19.1, se `js/options.js`).
 
 **Styrt:** når flyet styrter i jorden, lyder det ægte Wilhelm-skrig (kan slås fra i F10). Se CREDITS.md.
 

@@ -111,10 +111,10 @@ MISSILES.push(
 // gnd: affyres fra jorden. Radar-SAM styres af stationens radar (halvaktiv: stationen skal se målet,
 // og bliver stationen skudt i stykker, mister missilet målet).
 MISSILES.push(
-  { ...SARH, id: 'sa2', name: 'SA-2 GUIDELINE', short: 'SAM', gnd: true, burn: 5, accel: 260, vmax: 720, drag: 0.00012, gLimit: 9, turnMax: 1.8, trackRate: 0.6, life: 14, vmin: 150, gimbal: 0.2, chaffRes: 0.35, prox: 22, dmg: 120 },
-  { ...SARH, id: 'tor', name: 'SA-15 TOR', short: 'SAM', gnd: true, burn: 3, accel: 420, vmax: 760, drag: 0.00018, gLimit: 26, turnMax: 4.5, trackRate: 1.2, life: 9, vmin: 160, gimbal: 0.22, chaffRes: 0.55, prox: 10, dmg: 95 },
-  { ...IR, id: 'strela', name: 'SA-7 STRELA', short: 'IR', gnd: true, cone: 0.1, gimbal: 0.1, allAspect: false, minSig: 0.18, burn: 1.8, accel: 380, vmax: 560, drag: 0.0003, gLimit: 12, turnMax: 2.6, trackRate: 0.7, life: 6, vmin: 140, flareRes: 0.2, prox: 4, dmg: 55 },
-  { ...IR, id: 'igla', name: 'SA-18 IGLA', short: 'IR', gnd: true, cone: 0.12, gimbal: 0.15, minSig: 0.14, burn: 1.8, accel: 460, vmax: 640, drag: 0.0003, gLimit: 22, turnMax: 4.2, trackRate: 1.1, life: 6, vmin: 150, flareRes: 0.55, prox: 4, dmg: 65 },
+  { ...SARH, id: 'sa2', name: 'SA-2 GUIDELINE', short: 'SAM', gnd: true, burn: 5, accel: 260, vmax: 720, drag: 0.00012, gLimit: 9, turnMax: 1.8, trackRate: 0.6, life: 14, vmin: 150, gimbal: 0.2, chaffRes: 0.35, prox: 22, dmg: 60 },
+  { ...SARH, id: 'tor', name: 'SA-15 TOR', short: 'SAM', gnd: true, burn: 3, accel: 420, vmax: 760, drag: 0.00018, gLimit: 26, turnMax: 4.5, trackRate: 1.2, life: 9, vmin: 160, gimbal: 0.22, chaffRes: 0.55, prox: 10, dmg: 47.5 },
+  { ...IR, id: 'strela', name: 'SA-7 STRELA', short: 'IR', gnd: true, cone: 0.1, gimbal: 0.1, allAspect: false, minSig: 0.18, burn: 1.8, accel: 380, vmax: 560, drag: 0.0003, gLimit: 12, turnMax: 2.6, trackRate: 0.7, life: 6, vmin: 140, flareRes: 0.2, prox: 4, dmg: 27.5 },
+  { ...IR, id: 'igla', name: 'SA-18 IGLA', short: 'IR', gnd: true, cone: 0.12, gimbal: 0.15, minSig: 0.14, burn: 1.8, accel: 460, vmax: 640, drag: 0.0003, gLimit: 22, turnMax: 4.2, trackRate: 1.1, life: 6, vmin: 150, flareRes: 0.55, prox: 4, dmg: 32.5 },
 );
 
 // ---------- våben mod jordmål (missionerne) ----------
