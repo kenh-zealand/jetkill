@@ -58,6 +58,36 @@ export class Camera {
   }
 }
 
+/** Pilot i faldskærm i pixelstil (x, y = pilotens fødder). */
+function drawChutePixel(ctx, x, y, p) {
+  if (p.seat && p.age < 0.6) {
+    // stadig i sædet
+    ctx.fillStyle = '#333c57';
+    ctx.fillRect(x - 1, y - 2, 2, 3);
+    return;
+  }
+  ctx.fillStyle = '#1a1c2c';
+  ctx.fillRect(x, y - 2, 1, 2); // piloten
+  ctx.fillStyle = '#ffcd75';
+  ctx.fillRect(x, y - 3, 1, 1); // hjelmen
+  if (p.age < p.open) return;
+  const k = Math.min(1, (p.age - p.open) / 0.4); // skærmen folder sig ud
+  const w = Math.max(1, Math.round(3 * k)); // halv bredde
+  const top = y - 10;
+  const lean = Math.round(p.vx * 0.15);
+  ctx.fillStyle = '#c2c3c7';
+  for (let i = 1; i < 6; i++) {
+    const f = i / 6;
+    ctx.fillRect(Math.round(x + (-w + lean) * (1 - f)), Math.round(top + 2 + (y - 3 - top - 2) * f), 1, 1);
+    ctx.fillRect(Math.round(x + (w + lean) * (1 - f)), Math.round(top + 2 + (y - 3 - top - 2) * f), 1, 1);
+  }
+  for (let dx = -w; dx <= w; dx++) {
+    const h = Math.abs(dx) === w ? 1 : 2;
+    ctx.fillStyle = (dx + w) % 2 ? '#f4f4f4' : '#ef7d57';
+    ctx.fillRect(x + lean + dx, top + (Math.abs(dx) === w ? 1 : 0), 1, h);
+  }
+}
+
 export class Scene {
   constructor() {
     this.backdrop = new Backdrop();
@@ -68,6 +98,18 @@ export class Scene {
   // ---------- partikler ----------
   addParticle(p) {
     if (this.particles.length < 800) this.particles.push(p);
+  }
+
+  /**
+   * Piloten forlader et nedskudt fly. seat = katapultsæde (jetfly, Ka-52): skydes op med en raketflamme.
+   * Ellers springer piloten ud (propelfly fra 2. verdenskrig) og falder et stykke, før skærmen folder sig ud.
+   * Ren pynt: påvirker ikke simuleringen.
+   */
+  eject(x, y, vx, vy, seat) {
+    this.particles.push({
+      x, y: y + 4, vx: vx * 0.6, vy: seat ? vy * 0.3 + 110 : vy * 0.5 + 10,
+      kind: 'chute', seat, age: 0, open: seat ? 0.9 : 1.3, life: 60, max: 60, side: Math.random() < 0.5 ? -1 : 1,
+    });
   }
 
   vapor(x, y) {
@@ -113,7 +155,32 @@ export class Scene {
   }
 
   updateParticles(dt) {
+    const born = [];
     for (const p of this.particles) {
+      if (p.kind === 'chute') {
+        p.age += dt;
+        p.life -= dt;
+        if (p.age < p.open) {
+          // frit fald (og raketten i sædet de første tiendedele)
+          if (p.seat && p.age < 0.35) {
+            born.push({ x: p.x, y: p.y - 3, vx: 0, vy: -20, life: 0.25, max: 0.4, kind: 'fire' });
+            if (Math.random() < 0.5) born.push({ x: p.x, y: p.y - 4, vx: (Math.random() - 0.5) * 6, vy: 2, life: 1, max: 1.2, kind: 'smoke' });
+          }
+          p.vy -= 120 * dt;
+          p.vx *= 1 - 0.8 * dt;
+        } else {
+          // skærmen er ude: daler langsomt og svajer
+          p.vy += (-14 - p.vy) * Math.min(1, 3 * dt);
+          p.vx += (p.side * 4 * Math.sin(p.age * 1.3) - p.vx) * Math.min(1, 2 * dt);
+        }
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        if (p.y <= 2) {
+          p.y = 2; p.vy = 0; p.vx = 0;
+          if (!p.landed) { p.landed = 1; p.life = Math.min(p.life, 1.5); }
+        }
+        continue;
+      }
       p.life -= dt;
       p.x += p.vx * dt;
       p.y += p.vy * dt;
@@ -121,6 +188,7 @@ export class Scene {
       if (p.drag) { p.vx *= 1 - 3 * dt; p.vy *= 1 - 3 * dt; }
       if (p.y < 1 && p.grav) { p.y = 1; p.vy *= -0.3; p.vx *= 0.6; }
     }
+    for (const b of born) this.addParticle(b);
     this.particles = this.particles.filter((p) => p.life > 0);
     if (this.shake > 0) this.shake -= dt;
   }
@@ -209,6 +277,9 @@ export class Scene {
         case 'debris':
           ctx.fillStyle = '#1a1c2c';
           ctx.fillRect(x, y, 2, 1);
+          break;
+        case 'chute':
+          drawChutePixel(ctx, x, y, p);
           break;
       }
     }
@@ -306,9 +377,9 @@ export class Scene {
     }
     if (this.hi) {
       // dobbelt opløsning på det skarpe lag
-      this.hiDraw(cam.sx(view.x), cam.sy(view.y), a, 0.5, 0.5, planeView(planeId, phi, psi, 2));
+      this.hiDraw(cam.sx(view.x), cam.sy(view.y), a, 0.5, 0.5, planeView(planeId, phi, psi, 2, view.gear));
     } else {
-      const img = planeView(planeId, phi, psi, 1);
+      const img = planeView(planeId, phi, psi, 1, view.gear);
       ctx.save();
       ctx.imageSmoothingEnabled = false;
       ctx.translate(x, y);

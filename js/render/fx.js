@@ -99,6 +99,48 @@ export function drawParticlesSharp(hi, cam, particles, layer) {
       case 'dust':
         blob(ctx, x, y, 0.8 + age * 2, '217,179,140', 0.7 * t);
         break;
+      case 'chute': {
+        ctx.globalAlpha = Math.min(1, p.life / 0.6);
+        if (p.seat && p.age < 0.6) {
+          ctx.fillStyle = '#333c57';
+          ctx.fillRect(x - 1.2, y - 2.6, 2.4, 3);
+          ctx.fillStyle = '#ffcd75';
+          ctx.fillRect(x - 0.5, y - 3.4, 1, 1);
+          break;
+        }
+        // piloten
+        ctx.fillStyle = '#29366f';
+        ctx.fillRect(x - 0.5, y - 2.4, 1, 2.4);
+        ctx.fillStyle = '#ffcd75';
+        ctx.beginPath();
+        ctx.arc(x, y - 3, 0.6, 0, TAU);
+        ctx.fill();
+        if (p.age < p.open) break;
+        const k = Math.min(1, (p.age - p.open) / 0.4);
+        const w = 1 + 3.2 * k;
+        const lean = p.vx * 0.15;
+        const cx = x + lean;
+        const cy = y - 9.5;
+        // liner
+        ctx.strokeStyle = 'rgba(200,200,205,0.9)';
+        ctx.lineWidth = 0.25;
+        ctx.beginPath();
+        for (const f of [-1, -0.35, 0.35, 1]) { ctx.moveTo(x, y - 2.6); ctx.lineTo(cx + f * w, cy + 0.2); }
+        ctx.stroke();
+        // kalot med striber
+        const n = 6;
+        for (let i = 0; i < n; i++) {
+          ctx.fillStyle = i % 2 ? '#f4f4f4' : '#ef7d57';
+          ctx.beginPath();
+          ctx.moveTo(cx, cy + 0.2);
+          ctx.arc(cx, cy + 0.2, w, Math.PI + (i / n) * Math.PI, Math.PI + ((i + 1) / n) * Math.PI);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.fillStyle = 'rgba(26,28,44,0.35)';
+        ctx.fillRect(cx - w, cy, w * 2, 0.4);
+        break;
+      }
       case 'debris': {
         // små tumlende vragdele
         ctx.globalAlpha = Math.min(1, t * 3);

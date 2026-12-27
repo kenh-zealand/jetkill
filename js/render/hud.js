@@ -818,8 +818,12 @@ export function navSelect(sel, dir) {
 export function drawSelect(ctx, cursors, time, duel, net, arenaName, mission) {
   drawTextShadow(ctx, duel || net ? 'VÆLG FLY' : mission ? 'MISSION: VÆLG FLY' : 'FLYVETEST: VÆLG FLY', SCREEN_W / 2, 6, C.yellow, 'center', 2);
   const tw = 78;
-  const th = 38;
   const gap = 3;
+  // to perioder på én gang (duel): felterne gøres lavere, så begge gitre er over tastaturhjælpen forneden
+  const shownP = [...new Set(cursors.map((c) => periodOf(c.sel)))];
+  const allRows = shownP.reduce((n, pi) => n + Math.ceil(PERIODS[pi].count / GRID_COLS), 0);
+  const th = Math.max(28, Math.min(38, Math.floor((262 - shownP.length * 14) / allRows) - gap));
+  const zone = th - 13; // højde til flyets billede
   const gridW = tw * GRID_COLS + gap * (GRID_COLS - 1);
   const gx = (SCREEN_W - gridW) >> 1;
 
@@ -865,11 +869,11 @@ export function drawSelect(ctx, cursors, time, duel, net, arenaName, mission) {
       const spr = set.base;
       const bob = here.length ? Math.round(Math.sin(time * 4) * 1) : 0;
       // 3D-fly tegnes 1,6 gange større i skarp opløsning, så formen kan ses
-      const z = set.model ? Math.min(1.6, (tw - 8) / spr.width, 24 / spr.height) : 1;
+      const z = set.model ? Math.min(1.6, (tw - 8) / spr.width, (zone - 1) / spr.height) : 1;
       const iw = spr.width * z;
       const ih = spr.height * z;
       const sx = x + (tw - iw) / 2;
-      const sy = y + 3 + (25 - ih) / 2 + bob;
+      const sy = y + 3 + (zone - ih) / 2 + bob;
       if (!(set.model && drawHiImage(ctx, set.hd4, sx, sy, iw, ih))) ctx.drawImage(spr, x + ((tw - spr.width) >> 1), y + 5 + bob);
       drawText(ctx, shortName(pl), x + tw / 2, y + th - 10, here.length ? C.white : C.grey, 'center');
     }
@@ -902,7 +906,7 @@ export function drawSelect(ctx, cursors, time, duel, net, arenaName, mission) {
 }
 
 function shortName(pl) {
-  const n = pl.name.toUpperCase().replace('SUPERMARINE ', '').replace('MESSERSCHMITT ', '').replace('FOCKE-WULF ', '').replace('NORTH AMERICAN ', '').replace('MITSUBISHI ', '').replace('YAKOVLEV ', '').replace('POLIKARPOV ', '').replace('DASSAULT ', '').replace('GLOSTER ', '').replace('SOPWITH ', '').replace('JUNKERS ', '').replace('HEINKEL ', '').replace('BOEING ', '').replace('GENERAL DYNAMICS ', '').replace('GRUMMAN ', '').replace('FAIRCHILD ', '').replace('ILJUSJIN ', '').replace('MCDONNELL DOUGLAS ', '').replace('PANAVIA ', '').replace('BAE ', '').replace('SUKHOJ ', '').replace('EUROFIGHTER TYPHOON', 'TYPHOON');
+  const n = pl.name.toUpperCase().replace('SUPERMARINE ', '').replace('MESSERSCHMITT ', '').replace('FOCKE-WULF ', '').replace('NORTH AMERICAN ', '').replace('MITSUBISHI ', '').replace('YAKOVLEV ', '').replace('POLIKARPOV ', '').replace('DASSAULT ', '').replace('GLOSTER ', '').replace('SOPWITH ', '').replace('JUNKERS ', '').replace('HEINKEL ', '').replace('BOEING ', '').replace('GENERAL DYNAMICS ', '').replace('GRUMMAN ', '').replace('FAIRCHILD ', '').replace('ILJUSJIN ', '').replace('MCDONNELL DOUGLAS ', '').replace('PANAVIA ', '').replace('BAE ', '').replace('SUKHOJ ', '').replace('EUROFIGHTER TYPHOON', 'TYPHOON').replace('DOUGLAS ', '').replace('BLACKBURN ', '').replace('SEPECAT ', '').replace('SAAB 37 VIGGEN', 'VIGGEN').replace('SAAB JAS 39 GRIPEN', 'GRIPEN');
   const w = n.split(' ');
   let out = w[0];
   for (let i = 1; i < w.length && (out + ' ' + w[i]).length <= 12; i++) out += ' ' + w[i];

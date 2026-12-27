@@ -890,6 +890,7 @@ const FRONT_OF = {
   mig29: ['twin', 'g', 'G'], f15: ['twin', 'g', 'G'], f15e: ['twin', 'G', 'G'], su27: ['twin', 'C', 'g'], f35: ['jet', 'Z', 'z'], f22: ['twin', 'Z', 'z'],
   a6: ['twin', 'g', 'w'], ju87: ['prop', 'q', 'C'], me163: ['jet', 'v', 'u'],
   me110: ['twin', 'g', 'u'], he111: ['twin', 'q', 'C'], b17: ['twin', 'u', 'U'], f111: ['twin', 'g', 'G'], rafale: ['twin', 'g', 'z'], f14: ['twin', 'g', 'G'], a10: ['twin', 'g', 'G'], il2: ['prop', 'v', 'V'], hs129: ['twin', 'g', 'G'], fa18: ['twin', 'g', 'G'], mig23: ['jet', 'u', 'U'], mig25: ['twin', 'g', 'G'], harrier: ['jet', 'g', 'G'], tornado: ['twin', 'g', 'G'], su25: ['twin', 'u', 'U'], typhoon: ['jet', 'g', 'G'], su57: ['twin', 'Z', 'z'], f117: ['twin', 'Z', 'H'],
+  a4: ['jet', 'g', 'w'], buccaneer: ['twin', 'z', 'g'], jaguar: ['twin', 'q', 'g'], viggen: ['jet', 'v', 'g'], gripen: ['jet', 'z', 'g'],
 };
 function frontArt(id) {
   if (FRONT[id]) return FRONT[id];
@@ -992,22 +993,56 @@ export function hasModel(id) {
   return !!MODELS[id];
 }
 
-function meshOf(id) {
-  if (!meshes.has(id)) meshes.set(id, buildMesh(MODELS[id], ART[id] ? ART[id][0].length : 36));
-  return meshes.get(id);
+/**
+ * Udfældeligt landingsstel til fly uden fast stel: hovedhjul under vingeroden og et næsehjul
+ * (jetfly) eller et halehjul (propelfly). Vises kun, når flyet er lavt og langsomt eller på banen.
+ */
+function autoGear(spec) {
+  const B = spec.body;
+  const len = B.len;
+  const w = (spec.wings || [])[0];
+  const r = Math.max(0.28, len * 0.026);
+  const prop = !!spec.prop || ['prop', 'radial', 'blunt'].includes(B.nose);
+  const cr = w ? w.pts[0][2] : len * 0.25;
+  const wx = w ? w.x : len * 0.4;
+  const twin = (spec.eng || []).find((e) => e[5] === 'p' && e[3] > 0.5);
+  const yMain = twin ? twin[3] : prop ? Math.min(2.2, len * 0.17) : (B.r || 0.6) * 1.35;
+  const gear = [[wx + cr * (prop ? 0.2 : 0.55), yMain, null, r]];
+  if (prop) gear.push([len * 0.9, 0, null, r * 0.45]);
+  else gear.push([len * 0.17, 0, null, r * 0.8]);
+  return gear;
+}
+
+/** Har flyet et stel, der kan foldes ud (alle 3D-fly uden fast stel)? */
+export function hasRetractGear(id) {
+  return !!MODELS[id] && !MODELS[id].gear;
+}
+
+/** Pixellængde for fly med 3D-model men uden pixeltegning (de nyeste fly). */
+const LEN = { a4: 30, buccaneer: 44, jaguar: 38, viggen: 40, gripen: 35 };
+const artLen = (id) => (ART[id] ? ART[id][0].length : LEN[id] || 36);
+
+function meshOf(id, gear) {
+  const key = gear ? `${id}+g` : id;
+  if (!meshes.has(key)) {
+    const spec = gear ? { ...MODELS[id], gear: autoGear(MODELS[id]) } : MODELS[id];
+    meshes.set(key, buildMesh(spec, artLen(id)));
+  }
+  return meshes.get(key);
 }
 
 /**
  * Flyet set med rul phi og kurs psi (radianer), i skala S (1 = spilpixel, 2 = dobbelt opløsning).
  * Billederne gemmes, så hver vinkel kun tegnes én gang.
  */
-export function planeView(id, phi, psi, S) {
+export function planeView(id, phi, psi, S, gear = false) {
+  const g = gear && hasRetractGear(id);
   const pi = (((Math.round((phi / (Math.PI * 2)) * PHI_STEPS) % PHI_STEPS) + PHI_STEPS) % PHI_STEPS);
   const si = Math.max(0, Math.min(PSI_STEPS, Math.round((psi / Math.PI) * PSI_STEPS)));
-  const key = `${id}|${pi}|${si}|${S}`;
+  const key = `${id}|${pi}|${si}|${S}|${g ? 1 : 0}`;
   let img = views.get(key);
   if (!img) {
-    img = renderModel(meshOf(id), (pi / PHI_STEPS) * Math.PI * 2, (si / PSI_STEPS) * Math.PI, S);
+    img = renderModel(meshOf(id, g), (pi / PHI_STEPS) * Math.PI * 2, (si / PSI_STEPS) * Math.PI, S);
     views.set(key, img);
   }
   return img;
@@ -1056,7 +1091,7 @@ export function planeSprites(id) {
   if (cache.has(id)) return cache.get(id);
   if (MODELS[id]) {
     const base = cropCanvas(planeView(id, 0, 0, 1));
-    const set = { model: true, base, w: ART[id] ? ART[id][0].length : base.width, h: base.height };
+    const set = { model: true, base, w: ART[id] || LEN[id] ? artLen(id) : base.width, h: base.height };
     // skarpe udgaver til menuerne (tegnes i skærmens fulde opløsning): 2× og 4×
     let hd2 = null;
     let hd4 = null;

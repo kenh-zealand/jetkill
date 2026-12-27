@@ -50,7 +50,7 @@ I flyvetest virker begge sæt taster, og H viser hjælp. M slår lyden til og fr
 
 **F10 = indstillinger** (sætter spillet på pause, undtagen over netværk). Her kan man indstille lydeffekter og musik (0–100 %),
 slå skærmrystelser og skarp grafik (fly og sporlys i fuld opløsning) til og fra, skifte til fuldskærm og se **versionsloggen**.
-Indstillingerne gemmes i browseren. Versionen står nederst i vinduet (nu 1.17.1, se `js/options.js`).
+Indstillingerne gemmes i browseren. Versionen står nederst i vinduet (nu 1.19.0, se `js/options.js`).
 
 **Styrt:** når flyet styrter i jorden, lyder det ægte Wilhelm-skrig (kan slås fra i F10). Se CREDITS.md.
 
@@ -111,10 +111,14 @@ I missionerne erstatter flyets eget jordvåben våben nr. 2. Fly, der ikke havde
 | MiG-21 | R-3S og S-5-raketter | – |
 | Mirage III | AIM-9B og R.530 | 250 kg bomber |
 | F-4 | AIM-9D og AIM-7 | Mk 82 (Iron Hand: Shrike) |
+| A-4 Skyhawk | AIM-9D og Mk 82-bomber | – |
 | A-6 Intruder | 10× Mk 82 og 2× AGM-45 Shrike (anti-radar) | Iron Hand: Shrike |
+| Buccaneer S.2 | 500 lb bomber og AIM-9L (ingen kanon) | Iron Hand: ALARM |
 | F-111 | Mk 82-bomber | – |
 | MiG-23 | R-60 og R-23 | – |
 | MiG-25 | R-40T og R-40R (ingen kanon) | – |
+| Viggen | AIM-9L og AIM-7 (Sky Flash) | 250 kg bomber |
+| Jaguar GR.1 | AIM-9L og 250 kg bomber | – |
 | F-14 | AIM-9M og AIM-54 Phoenix | Mk 82 |
 | A-10 | AIM-9M, Mk 82-bomber og AGM-65 Maverick (styret mod panser) | – |
 | Sea Harrier | AIM-9L og SNEB-raketter | – |
@@ -124,6 +128,7 @@ I missionerne erstatter flyets eget jordvåben våben nr. 2. Fly, der ikke havde
 | F/A-18C | AIM-9M, AIM-7 og 70 mm raketter (eneste fly med 3 våben) | Iron Hand: HARM |
 | MiG-29 | R-73 og R-27 | S-8-raketter |
 | Rafale | MICA IR og MICA EM | GBU-12 |
+| Gripen | IRIS-T og AIM-120 | GBU-12 |
 | Eurofighter | IRIS-T og AIM-120 | GBU-12 |
 | Su-57 | R-74M og R-77 | 250 kg bomber |
 | F-117 | GBU-27 laserbomber | – |
@@ -148,15 +153,15 @@ HE gør 15 % mere skade på fly og bløde mål. AP gør 15 % mindre på fly, men
 Raketterne er ustyrede og rammer både fly og jordmål. Wfr.Gr. 21 og R4M blev lavet til at skyde bombefly ned.
 Alle fly med missiler og kanon kan vælge **KUN KANON**: flyet er lettere og vender lidt bedre.
 **F-15** findes i to udgaver: **F-15C Eagle** til luftkamp og **F-15E Strike Eagle**, en tosædet jagerbomber med GBU-12-laserbomber (tungere: drejer og accelererer lidt dårligere, men tåler mere og har flere modtræk).
-**F-4 Phantom II, A-6 Intruder og F-117 Nighthawk har ingen kanon**: de kæmper kun med missiler (og bomber i missionerne).
+**F-4 Phantom II, A-6 Intruder, Buccaneer og F-117 Nighthawk har ingen kanon**: de kæmper kun med missiler (og bomber i missionerne).
 
 | Æra | Fly |
 |---|---|
 | 1. verdenskrig | Sopwith Camel, Fokker Dr.I, SPAD S.XIII, Fokker D.VII |
 | 1930'erne og 2. verdenskrig | I-16, Spitfire IX, Bf 109G, Fw 190A, P-51D, A6M Zero, Yak-3, Bf 110, Ju 87 Stuka, He 111, B-17G, Me 163 Komet |
 | Tidlige jetfly og Korea | Me 262, Meteor, F-86 Sabre, MiG-15 |
-| 1960'erne | Saab 35 Draken, MiG-21, Mirage III, F-4 Phantom II, A-6 Intruder, F-111 |
-| 4. og 4,5. generation | F-14 Tomcat, A-10, F-16, MiG-29, F-15C, F-15E Strike Eagle, Su-27, Rafale, F-117 Nighthawk (1983), Eurofighter Typhoon |
+| 1960'erne og 70'erne | Saab 35 Draken, MiG-21, Mirage III, F-4 Phantom II, A-4 Skyhawk, A-6 Intruder, Buccaneer S.2, F-111, MiG-23, MiG-25, Saab 37 Viggen, Jaguar GR.1 |
+| 4. og 4,5. generation | F-14 Tomcat, A-10, F-16, MiG-29, F-15C, F-15E Strike Eagle, Su-27, Rafale, Saab JAS 39 Gripen, F-117 Nighthawk (1983), Eurofighter Typhoon |
 | 5. generation | F-35A, F-22, Su-57 |
 | Helikoptre | Bell UH-1 Huey, Bell AH-1 Cobra, Mil Mi-24 Hind, AH-64 Apache, Kamov Ka-52 |
 
@@ -178,7 +183,7 @@ Sporlys fra kanoner og maskingeværer og flakgranater på vej op tegnes skarpt, 
 **Ju 87 Stuka** er et langsomt, robust styrtbombefly med SC 250-bomber. Som fjende i 2. verdenskrig dykker den stejlt ned på målet.
 **Me 163 Komet** har raketmotor: den stiger og accelererer som intet andet fly, men har kun brændstof til 60 s fuld gas (HUD: RAKET). Derefter er den et koldt svævefly. Brændstoffet fyldes op i hver runde og ved hvert nyt liv.
 
-**A-6 Intruder** og **F-117 Nighthawk** er bombefly: langsomme uden efterbrænder, ingen kanon og ingen våben mod fly (som de rigtige).
+**A-6 Intruder**, **Buccaneer** og **F-117 Nighthawk** er bombefly: langsomme uden efterbrænder, ingen kanon og ingen våben mod fly (som de rigtige).
 **Luftværnet er stærkest lavt:** i den nederste tredjedel af himlen virker det fuldt. Højere oppe spreder flakken mere, rammer svagere og lader langsommere, og SAM-stationer er længere om at låse; helt oppe ved loftet er det ca. en sjettedel så farligt.
 
 **F-117** er stealth: radarmissiler, radar-SAM og radarstyret luftværn ser den først inden for 240 px.

@@ -649,10 +649,22 @@ function tick() {
         sfx.play(Math.random() < 0.5 ? 'hit1' : 'hit2', 0.5, 0.9 + Math.random() * 0.3, pan);
         ui.flash[e.p] = 0.25;
         break;
-      case 'kill':
+      case 'kill': {
         scene.explosion(e.x, e.y);
         sfx.play('boomAir', 0.9, 1, pan);
+        // piloten kommer ud: katapultsæde i jetfly og Ka-52, udspring fra propelfly fra 2. verdenskrig
+        // (piloterne i 1. verdenskrig havde ingen faldskærm)
+        const vp = world.players[e.p];
+        if (vp) {
+          const vpl = planeOf(vp);
+          const seat = vpl.engine !== 'prop' && (!vpl.heli || vpl.id === 'ka52');
+          if (seat || (vpl.engine === 'prop' && vpl.era !== '1. verdenskrig')) {
+            scene.eject(e.x, e.y, vp.s.vx || 0, vp.s.vy || 0, seat);
+            ejected[e.p] = true;
+          }
+        }
         break;
+      }
       case 'land':
         sfx.play('click', 0.7, 0.6, pan); // hjulene rammer banen
         break;
@@ -666,7 +678,8 @@ function tick() {
         scene.explosion(e.x, e.y);
         sfx.play('boom', 1, 1, pan);
         // piloten skriger, når flyet styrter i jorden (kan slås fra i F10)
-        if (options.scream) sfx.play('scream', 0.8, 0.88 + Math.random() * 0.12, pan);
+        if (options.scream && !ejected[e.p]) sfx.play('scream', 0.8, 0.88 + Math.random() * 0.12, pan);
+        ejected[e.p] = false;
         break;
       case 'collide':
         scene.explosion(e.x, e.y);
@@ -855,6 +868,8 @@ function tick() {
       scene.vapor(s.x - ca * 6 + sa * 3, s.y - sa * 6 - ca * 3);
     }
     const hpf = s.hp / pl.hp;
+    // motorbrand: flammer slikker ud bag flyet, når det er hårdt ramt
+    if (hpf < 0.25) scene.addParticle({ x: s.x - ca * 7 + (Math.random() - 0.5) * 2, y: s.y - sa * 7 + (Math.random() - 0.5) * 2, vx: -ca * 10, vy: -sa * 10 + 6, life: 0.18 + Math.random() * 0.12, max: 0.35, kind: 'fire' });
     if (hpf < 0.25 && world.tick % 3 === 0) scene.smoke(s.x - ca * 6, s.y - sa * 6, true);
     else if (hpf < 0.5 && world.tick % 6 === 0) scene.smoke(s.x - ca * 6, s.y - sa * 6, false);
     else if (pl.engine === 'prop' && s.thr > 0.85 && world.tick % 5 === 0) scene.smoke(s.x - ca * 10, s.y - sa * 10, false);
@@ -905,6 +920,8 @@ function viewOf(i) {
     flatA: s.flatA,
     flatInv: s.inv,
     n: s.n, // g-belastning (flyet krænger i hårde sving)
+    // landingsstellet er ude på banen og lavt og langsomt (til landing og lige efter start)
+    gear: !pl.heli && !s.dying && (s.gnd > 0 || (s.y < 70 && s.v < pl.stall * 1.9)),
   };
 }
 
@@ -915,6 +932,8 @@ function viewOf(i) {
  * udløsning og en tydelig tone, når "SLIP!" tænder.
  */
 const bombCue = [];
+/** Spillere hvis pilot er sprunget ud af det nedskudte fly (så skriget ved nedslaget udebliver). */
+const ejected = [];
 function bombFocus(i, local) {
   const s = world.players[i].s;
   const st = bombCue[i] || (bombCue[i] = { sec: 99, on: false });

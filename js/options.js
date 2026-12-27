@@ -4,10 +4,19 @@ import { drawText, drawTextShadow } from './render/font.js';
 import { SCREEN_W, SCREEN_H } from './render/scene.js';
 import { ACTIONS, defaultKey, keyName, RESERVED } from './input.js';
 
-export const VERSION = '1.17.1';
+export const VERSION = '1.19.0';
 
 /** Versionslog, nyeste først. */
 export const CHANGELOG = [
+  ['1.19.0', [
+    'NYE FLY: A-4 SKYHAWK, BUCCANEER S.2, SAAB 37 VIGGEN, JAGUAR GR.1 OG SAAB JAS 39 GRIPEN',
+    'FLYVALGET: LAVERE FELTER, NÅR TO PERIODER VISES PÅ ÉN GANG',
+  ]],
+  ['1.18.0', [
+    'LANDINGSSTEL: FLYENE FOLDER HJULENE UD, NÅR DE ER LAVT OG LANGSOMT OG PÅ BANEN',
+    'PILOTEN SKYDES UD I KATAPULTSÆDE (JETFLY, KA-52) ELLER SPRINGER UD (2. VERDENSKRIG) OG DALER I FALDSKÆRM',
+    'MOTORBRAND: FLAMMER BAG HÅRDT RAMTE FLY',
+  ]],
   ['1.17.1', [
     'DUEL OVER NETVÆRK VIRKER OVER INTERNETTET (WEBRTC VIA PEERJS), OGSÅ PÅ HVER SIT NETVÆRK',
     'SPILLET LIGGER PÅ KEHA.DK/JETKILL',

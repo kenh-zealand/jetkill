@@ -423,7 +423,7 @@ console.log('\nAlle fly og baner');
   }
   check(bad.length === 0, `alle våbenvalg bruger kendte missiler (${MISSILES.length} typer) ${bad.join(' ')}`);
   const eras = new Set(PLANES.map((p) => p.era));
-  check(PLANES.length === 53 && PLANES.filter((p) => p.heli).length === 5 && eras.size >= 7, `53 fly (heraf 5 helikoptre) fordelt på ${eras.size} æraer`);
+  check(PLANES.length === 58 && PLANES.filter((p) => p.heli).length === 5 && eras.size >= 7, `58 fly (heraf 5 helikoptre) fordelt på ${eras.size} æraer`);
   {
     // skytter: en B-17 rammer en jager bag sig og over sig, når der skydes; en Spitfire bagved rammes ikke uden skytter
     const hitsFrom = (id, dx, dy) => {

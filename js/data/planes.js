@@ -1,4 +1,4 @@
-// planes.js – flyenes data: 25 fly fra 1. verdenskrig til 5. generation (fase 5).
+// planes.js – flyenes data: 58 fly og helikoptre fra 1. verdenskrig til 5. generation (fase 5).
 // Typerne er historiske, men tallene er forenklede og afstemt til spillet.
 //
 // Enheder: fart i px/s, acceleration i px/s², drejning i grader/s, tid i sekunder.
@@ -340,6 +340,16 @@ export const PLANES = [
     cons: 'Ingen kanon: kun missiler. Tung, varm og stor på radar',
   },
   {
+    id: 'a4', name: 'Douglas A-4 Skyhawk', era: "1960'erne", engine: 'jet',
+    thrust: 56, abThrust: 0, vmax: 275, stall: 68, corner: 190, turnDeg: 124, push: 0.5, torque: 0, indK: 1.25,
+    rollTime: 0.22, gLimit: 7, flatTime: 1.8, flatKeep: 0.74, irSig: 0.8, rcs: 0.7, rwr: true,
+    // let angrebsfly fra hangarskibe i Vietnam: Mk 82-bomber og Sidewinder til selvforsvar
+    missiles: [M('aim9d', 2), M('mk82', 6)], flares: 10, chaff: 15, hp: 95, hitR: 10,
+    gun: { name: '2× COLT MK 12 20 MM', rate: 16, speed: 420, dmg: 5, spread: 0.006, life: 0.9, ammo: 200, heat: 0, cool: 1, sound: 'mg-tung', sight: 'lead' },
+    pros: 'Lille og let: ruller hurtigst af jetflyene og vender godt. Bomber og AIM-9',
+    cons: 'Ingen efterbrænder. Tåler ikke meget',
+  },
+  {
     id: 'a6', name: 'A-6 Intruder', era: "1960'erne", engine: 'jet', striker: true,
     thrust: 52, abThrust: 0, vmax: 255, stall: 80, corner: 190, turnDeg: 88, push: 0.45, torque: 0, indK: 1.5,
     rollTime: 0.5, gLimit: 6, flatTime: 2.4, flatKeep: 0.7, irSig: 0.75, rcs: 1.3, rwr: true,
@@ -349,6 +359,17 @@ export const PLANES = [
     arm: ['shrike', 2],
     pros: 'Bombefly: 10 Mk 82-bomber og 2 Shrike mod radarer. Tåler meget',
     cons: 'Ingen kanon og ingen våben mod fly. Langsom uden efterbrænder',
+  },
+  {
+    id: 'buccaneer', name: 'Blackburn Buccaneer S.2', era: "1960'erne", engine: 'jet', striker: true,
+    thrust: 62, abThrust: 0, vmax: 300, stall: 82, corner: 210, turnDeg: 82, push: 0.4, torque: 0, indK: 1.6,
+    rollTime: 0.48, gLimit: 6, flatTime: 2.5, flatKeep: 0.7, irSig: 1.0, rcs: 1.3, rwr: true,
+    // lavtflyvende bombefly fra hangarskibe; bomberne sad i en drejelig bombelem
+    missiles: [M('gp500', 8), M('aim9l', 2)], flares: 20, chaff: 30, hp: 150, hitR: 13,
+    gun: GUN.none,
+    arm: ['alarm', 2],
+    pros: 'Bombefly: 8 bomber og hurtig helt nede ved jorden. AIM-9L til selvforsvar',
+    cons: 'Ingen kanon. Vender dårligt',
   },
   {
     id: 'f111', name: 'General Dynamics F-111', era: "1960'erne", engine: 'jet', striker: true,
@@ -378,6 +399,27 @@ export const PLANES = [
     cons: 'Ingen kanon og ingen modtræk. Vender elendigt. Varm og stor',
   },
 
+  {
+    id: 'viggen', name: 'Saab 37 Viggen', era: "1970'erne", engine: 'jet',
+    thrust: 82, abThrust: 75, vmax: 350, stall: 72, corner: 225, turnDeg: 106, push: 0.45, torque: 0, indK: 1.6,
+    rollTime: 0.33, gLimit: 7, flatTime: 2.2, flatKeep: 0.7, irSig: 1.2, rcs: 1.1, rwr: true,
+    // JA 37: Rb 74 (AIM-9L) og Rb 71 Sky Flash (radarmissil som AIM-7)
+    missiles: [M('aim9l', 2), M('aim7', 2)], flares: 12, chaff: 12, hp: 115, hitR: 12,
+    gun: { name: 'OERLIKON KCA 30 MM', rate: 22, speed: 480, dmg: 7, spread: 0.005, life: 0.95, ammo: 150, heat: 0, cool: 1, sound: 'mg-tung', sight: 'lead' },
+    ground: ['b250', 4],
+    pros: 'Canards og dobbelt deltavinge: lander og letter på kort plads, stærk motor. IR- og radarmissiler',
+    cons: 'Stor og varm. Mister fart i lange sving',
+  },
+  {
+    id: 'jaguar', name: 'SEPECAT Jaguar GR.1', era: "1970'erne", engine: 'jet', striker: true,
+    thrust: 62, abThrust: 52, vmax: 320, stall: 84, corner: 220, turnDeg: 96, push: 0.45, torque: 0, indK: 1.55,
+    rollTime: 0.36, gLimit: 7, flatTime: 2.3, flatKeep: 0.7, irSig: 1.0, rcs: 0.9, rwr: true,
+    // angrebsfly med Sidewinder på skinner oven på vingerne
+    missiles: [M('aim9l', 2), M('b250', 6)], flares: 15, chaff: 20, hp: 120, hitR: 11,
+    gun: { name: '2× ADEN 30 MM', rate: 20, speed: 440, dmg: 7, spread: 0.006, life: 0.9, ammo: 150, heat: 0, cool: 1, sound: 'mg-tung', sight: 'lead' },
+    pros: 'Hurtig ved jorden. Bomber, to 30 mm-kanoner og AIM-9L oven på vingerne',
+    cons: 'Svage motorer: stiger dårligt og vender dårligt',
+  },
   // ---------------- 4. generation ----------------
 
   {
@@ -494,6 +536,16 @@ export const PLANES = [
     cons: 'Lidt ammunition. Mister fart i lange sving',
   },
   {
+    id: 'gripen', name: 'Saab JAS 39 Gripen', era: '4,5. generation', engine: 'jet',
+    thrust: 76, abThrust: 64, vmax: 330, stall: 68, corner: 205, turnDeg: 142, push: 0.5, torque: 0, indK: 1.05,
+    rollTime: 0.24, gLimit: 9, flatTime: 1.7, flatKeep: 0.76, irSig: 0.85, rcs: 0.5, rwr: true,
+    missiles: [M('irist', 2), M('aim120', 2)], flares: 16, chaff: 16, hp: 100, hitR: 10,
+    gun: { name: 'MAUSER BK-27 27 MM', rate: 28, speed: 480, dmg: 6, spread: 0.005, life: 0.9, ammo: 120, heat: 0, cool: 1, sound: 'mg-gatling', sight: 'lead' },
+    ground: ['gbu12', 2],
+    pros: 'Lille deltavinge med canards: vender fremragende, 9 G, lille på radar. IRIS-T og AIM-120',
+    cons: 'Lidt ammunition. Tåler ikke meget',
+  },
+  {
     id: 'f117', name: 'F-117 Nighthawk', era: "1980'erne", engine: 'jet', striker: true,
     thrust: 55, abThrust: 0, vmax: 265, stall: 95, corner: 210, turnDeg: 80, push: 0.4, torque: 0, indK: 1.6,
     rollTime: 0.45, gLimit: 6, flatTime: 2.6, flatKeep: 0.68, irSig: 0.55, rcs: 0.5, stealthR: 240, rwr: true,
@@ -594,8 +646,8 @@ export const PERIODS = [
   { name: '1. VERDENSKRIG', short: '1. VK', ids: ['camel', 'dr1', 'spad', 'dvii'] },
   { name: "1930'ERNE OG 2. VERDENSKRIG", short: '2. VK', ids: ['i16', 'spitfire', 'bf109', 'fw190', 'p51', 'p47', 'zero', 'yak3', 'il2', 'hs129', 'me110', 'ju87', 'he111', 'b17', 'me163', 'me262'] },
   { name: 'KOREAKRIGEN', short: 'KOREA', ids: ['meteor', 'f86', 'mig15'] },
-  { name: "1960'ERNE, 70'ERNE OG VIETNAM", short: "60-70'ER", ids: ['draken', 'mig21', 'mirage', 'f4', 'a6', 'f111', 'mig23', 'mig25'] },
-  { name: '4. OG 4,5. GENERATION (1974-2005)', short: '4. GEN', ids: ['f14', 'a10', 'harrier', 'tornado', 'su25', 'f16', 'fa18', 'mig29', 'f15', 'f15e', 'su27', 'rafale', 'f117', 'typhoon'] },
+  { name: "1960'ERNE, 70'ERNE OG VIETNAM", short: "60-70'ER", ids: ['draken', 'mig21', 'mirage', 'f4', 'a4', 'a6', 'buccaneer', 'f111', 'mig23', 'mig25', 'viggen', 'jaguar'] },
+  { name: '4. OG 4,5. GENERATION (1974-2005)', short: '4. GEN', ids: ['f14', 'a10', 'harrier', 'tornado', 'su25', 'f16', 'fa18', 'mig29', 'f15', 'f15e', 'su27', 'rafale', 'gripen', 'f117', 'typhoon'] },
   { name: '5. GENERATION', short: '5. GEN', ids: ['f35', 'f22', 'su57'] },
   { name: 'HELIKOPTRE', short: 'HELI', ids: ['uh1', 'ah1', 'mi24', 'ah64', 'ka52'] },
 ];

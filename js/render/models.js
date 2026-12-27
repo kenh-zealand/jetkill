@@ -317,6 +317,17 @@ export const MODELS = {
     col: ['v', 'g'], mark: 'us',
   },
 
+  a4: {
+    // lille deltavinge, pukkel på ryggen, indtag ved cockpittet og haleplan højt på finnen
+    body: { len: 12.2, r: 0.62, h: 0.7, nose: 'cone', noseL: 0.2, tailL: 0.3, tailW: 0.4, nozzle: true },
+    pods: [[3.8, 4.2, 0.25, 0, 0.62, 0.3]],
+    eng: [[3.0, 3.8, 0.42, 0.72, -0.05, 'i']],
+    wings: [{ x: 4.6, z: -0.55, pts: T(4.2, 4.6, 1.2, 3.0) }],
+    ht: { x: 10.5, zAbs: 1.3, pts: T(1.7, 1.4, 0.6, 0.9) },
+    vt: [{ x: 8.9, pts: [[0, 0, 2.6], [2.1, 2.0, 1.2]] }],
+    canopy: [[2.4, 1.7, 0.5]],
+    col: ['g', 'w'], mark: 'us',
+  },
   a6: {
     body: { len: 16.7, r: 0.95, h: 0.9, nose: 'blunt', noseL: 0.25, tailL: 0.45, tailZ: 0.3, tailW: 0.2 },
     eng: [[4.8, 5.4, 0.5, 1.05, -0.4, 'ij']],
@@ -325,6 +336,16 @@ export const MODELS = {
     vt: [{ x: 12.0, pts: [[0, 0, 3.0], [2.4, 2.3, 1.2]] }],
     canopy: [[2.4, 2.7, 0.58, 0.85]],
     col: ['g', 'w'], mark: 'us',
+  },
+  buccaneer: {
+    // tyk krop med talje, motorer i vingeroden, T-hale og lang tandemkabine
+    body: { len: 19.3, r: 0.78, h: 0.85, nose: 'cone', noseL: 0.18, tailL: 0.3, tailZ: 0.2, tailW: 0.3 },
+    eng: [[5.6, 7.4, 0.62, 1.3, -0.2, 'ij']],
+    wings: [{ x: 7.8, z: 0, pts: T(6.7, 4.4, 2.0, 3.0) }],
+    ht: { x: 17.4, zAbs: 3.4, pts: T(2.2, 1.6, 0.9, 0.9) },
+    vt: [{ x: 15.4, pts: [[0, 0, 3.6], [3.0, 2.4, 1.7]] }],
+    canopy: [[2.8, 3.4, 0.55]],
+    col: ['z', 'g'], mark: 'gb',
   },
   f111: {
     body: { len: 22.4, r: 0.95, h: 0.75, nose: 'cone', noseL: 0.17, tailL: 0.25, tailZ: 0.1, tailW: 0.55, nozzle: true },
@@ -343,6 +364,26 @@ export const MODELS = {
     vt: [{ x: 11.5, pts: [[0, 0, 3.2], [2.6, 3.1, 1.3]] }],
     canopy: [[3.1, 1.9, 0.44]],
     col: ['g', 'u'], mark: 'su',
+  },
+  viggen: {
+    // store canards med klapper, dobbelt deltavinge og høj finne
+    body: { len: 16.4, r: 0.66, h: 0.72, nose: 'sharp', noseL: 0.2, tailL: 0.2, tailW: 0.55, nozzle: true },
+    eng: [[3.6, 7.0, 0.55, 0.95, 0, 'i']],
+    can: { x: 4.8, z: 0.45, pts: T(2.7, 2.4, 1.1, 1.5) },
+    wings: [{ x: 8.2, z: -0.2, pts: [[0, 0, 7.2], [1.7, 2.6, 4.6], [4.6, 5.0, 1.8]] }],
+    vt: [{ x: 11.0, pts: [[0, 0, 4.2], [3.0, 3.7, 1.5]] }],
+    canopy: [[2.8, 2.1, 0.5]],
+    col: ['v', 'g'], mark: 'se',
+  },
+  jaguar: {
+    // skuldervinge med negativ V-form, indtag bag cockpittet og haleplan med anhedral
+    body: { len: 16.8, r: 0.62, h: 0.7, nose: 'sharp', noseL: 0.2, tailL: 0.25, tailW: 0.5, nozzle: true },
+    eng: [[4.8, 6.4, 0.5, 0.95, -0.1, 'i']],
+    wings: [{ x: 7.4, z: 0.7, dih: -3, pts: T(4.35, 4.0, 1.2, 3.2) }],
+    ht: { x: 13.6, z: -0.2, dih: -10, pts: T(2.4, 2.0, 0.8, 1.3) },
+    vt: [{ x: 11.8, pts: [[0, 0, 3.2], [2.5, 2.6, 1.2]] }],
+    canopy: [[2.8, 2.0, 0.48]],
+    col: ['q', 'g'], mark: 'gb',
   },
   mig25: {
     body: { len: 19.75, r: 0.7, h: 0.72, nose: 'sharp', noseL: 0.17, tailL: 0.25, tailW: 0.55, nozzle: true },
@@ -467,6 +508,16 @@ export const MODELS = {
     vt: [{ x: 15.4, y: 1.0, cant: 40, pts: [[0, 0, 2.1], [2.7, 2.1, 1.4]] }],
     canopy: [[3.2, 2.2, 0.36, 0.6, 'Y']],
     col: ['Z', 'Z'],
+  },
+  gripen: {
+    // lille deltavinge med canards ved indtagene og én motor
+    body: { len: 14.1, r: 0.56, h: 0.62, nose: 'sharp', noseL: 0.2, tailL: 0.22, tailW: 0.45, nozzle: true },
+    eng: [[3.8, 6.4, 0.46, 0.75, -0.05, 'i']],
+    can: { x: 4.4, z: 0.45, pts: T(1.9, 1.5, 0.6, 1.0) },
+    wings: [{ x: 7.0, z: -0.15, pts: T(4.2, 5.4, 1.0, 4.2) }],
+    vt: [{ x: 10.0, pts: [[0, 0, 2.6], [2.2, 2.4, 1.1]] }],
+    canopy: [[2.6, 2.1, 0.5, 0, 'c', 'b']],
+    col: ['z', 'g'], mark: 'se',
   },
   typhoon: {
     body: { len: 15.96, r: 0.6, h: 0.66, nose: 'sharp', noseL: 0.2, tailL: 0.22, tailW: 0.45, nozzle: true },
